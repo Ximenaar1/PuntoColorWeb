@@ -108,12 +108,6 @@ app.post(
 
     try {
 
-      console.log(
-        'Datos recibidos en registro:',
-        req.body
-      )
-
-
       /* =====================================================
          RECIBIR DATOS
          ===================================================== */
@@ -346,12 +340,6 @@ app.post(
   async (req, res) => {
 
     try {
-
-      console.log(
-        'Intento de inicio de sesión:',
-        req.body
-      )
-
 
       /* =====================================================
          ACEPTAR password O contrasena
