@@ -265,39 +265,41 @@ router.post(
 
 
       /* =====================================================
-         BUSCAR PEDIDO Y TOTAL
+         BUSCAR PEDIDO Y BLOQUEARLO
          ===================================================== */
+
+      /*
+        IMPORTANTE: esta debe ser la PRIMERA consulta
+        después de beginTransaction(). No la muevas.
+
+        FOR UPDATE OF p bloquea solo el renglón del pedido
+        hasta el commit o rollback. Si llegan dos pagos al
+        mismo tiempo (doble clic), el segundo espera aquí.
+
+        MySQL (REPEATABLE READ) toma una "foto" de los datos
+        en la primera lectura normal de la transacción. Como
+        el bloqueo va primero, el segundo pago toma su foto
+        DESPUÉS de que el primero guardó, ve el saldo en 0
+        y se rechaza. Si alguna consulta normal se pusiera
+        antes de este bloqueo, la foto sería vieja y se
+        podría registrar un pago doble.
+      */
 
       const [pedidos] =
         await cliente.query(
           `
           SELECT
             p.id_pedido,
-            p.folio,
-
-            COALESCE(
-              SUM(
-                dp.cantidad *
-                dp.precio_unitario
-              ),
-              0
-            ) AS total
+            p.folio
 
           FROM pedido p
-
-          LEFT JOIN detalle_pedido dp
-            ON
-            dp.id_pedido =
-            p.id_pedido
 
           WHERE
             p.id_pedido = ?
 
-          GROUP BY
-            p.id_pedido,
-            p.folio
-
           LIMIT 1
+
+          FOR UPDATE OF p
           `,
           [Number(id_pedido)]
         )
@@ -314,6 +316,32 @@ router.post(
 
       const pedido =
         pedidos[0]
+
+
+      /* =====================================================
+         TOTAL DEL PEDIDO
+         (misma fórmula que pedidosEstadoRoutes.js)
+         ===================================================== */
+
+      const [resultadoTotal] =
+        await cliente.query(
+          `
+          SELECT
+            COALESCE(
+              SUM(
+                cantidad *
+                precio_unitario
+              ),
+              0
+            ) AS total
+
+          FROM detalle_pedido
+
+          WHERE
+            id_pedido = ?
+          `,
+          [Number(id_pedido)]
+        )
 
 
       /* =====================================================
@@ -407,7 +435,7 @@ router.post(
 
       const totalPedido =
         Number(
-          pedido.total
+          resultadoTotal[0].total || 0
         )
 
 
