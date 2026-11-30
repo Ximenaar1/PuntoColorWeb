@@ -1512,7 +1512,21 @@ app.post(
               pv.stock,
               pv.precio_adicional,
               p.precio_base,
-              p.nombre
+              p.nombre,
+              p.activo,
+
+              /*
+                Precio real de una pieza, calculado por MySQL
+                con decimales exactos. COALESCE cubre el caso
+                de precio_adicional en NULL.
+              */
+              (
+                p.precio_base +
+                COALESCE(
+                  pv.precio_adicional,
+                  0
+                )
+              ) AS precio_unitario
 
             FROM producto_variante pv
 
@@ -1545,6 +1559,27 @@ app.post(
           variantes[0]
 
 
+        /* ================= PRODUCTO ACTIVO ================= */
+
+        /*
+          Si el administrador desactivó el producto,
+          no se puede vender aunque siga en el carrito.
+          El error cae en el catch, que hace ROLLBACK.
+        */
+
+        if (
+          Number(
+            variante.activo
+          ) !== 1
+        ) {
+
+          throw new Error(
+            `El producto ${variante.nombre} ya no está disponible. Quítalo de tu carrito para continuar.`
+          )
+
+        }
+
+
         if (
           Number(
             variante.stock
@@ -1558,19 +1593,15 @@ app.post(
         }
 
 
+        /*
+          El precio SIEMPRE sale de la base de datos.
+          Se ignora cualquier precio_unitario que mande
+          el navegador, porque puede estar alterado o
+          desactualizado (carrito guardado en localStorage).
+        */
+
         const precioUnitario =
-          Number(
-            detalle.precio_unitario ??
-            (
-              Number(
-                variante.precio_base
-              ) +
-              Number(
-                variante.precio_adicional ||
-                0
-              )
-            )
-          )
+          variante.precio_unitario
 
 
         detallesPreparados.push({
@@ -1699,6 +1730,40 @@ app.post(
       }
 
 
+      /* ================= TOTAL REAL DEL PEDIDO ================= */
+
+      /*
+        Misma fórmula que usan Mis pedidos, el admin y Pagos,
+        para que el total coincida en todo el sistema.
+      */
+
+      const [resultadoTotal] =
+        await cliente.query(
+          `
+          SELECT
+            COALESCE(
+              SUM(
+                cantidad *
+                precio_unitario
+              ),
+              0
+            ) AS total
+
+          FROM detalle_pedido
+
+          WHERE
+            id_pedido = ?
+          `,
+          [idPedido]
+        )
+
+
+      const totalPedido =
+        Number(
+          resultadoTotal[0].total
+        )
+
+
       await cliente.commit()
 
 
@@ -1711,7 +1776,10 @@ app.post(
           idPedido,
 
         folio:
-          folio
+          folio,
+
+        total:
+          totalPedido
 
       })
 
