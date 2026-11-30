@@ -65,8 +65,16 @@ router.patch(
 
 
       /* =====================================================
-         BUSCAR PEDIDO
+         BUSCAR PEDIDO (Y BLOQUEARLO)
          ===================================================== */
+
+      /*
+        FOR UPDATE OF p bloquea SOLO el renglón del pedido
+        hasta el commit o rollback. Si llegan dos solicitudes
+        al mismo tiempo, la segunda espera y lee el estado
+        ya actualizado. No bloquea estado_pedido para no
+        frenar la creación de pedidos nuevos.
+      */
 
       const [pedidos] =
         await cliente.query(
@@ -87,6 +95,8 @@ router.patch(
             p.id_pedido = ?
 
           LIMIT 1
+
+          FOR UPDATE OF p
           `,
           [idPedido]
         )
@@ -108,12 +118,68 @@ router.patch(
 
 
       /* =====================================================
-         SI PASA A PRODUCCIÓN, COMPROBAR PAGO
+         ORDEN DE LOS ESTADOS
+         Pendiente → En producción → Entregado (final)
+         Solo se avanza un paso, nunca se regresa.
+         ===================================================== */
+
+      const siguienteEstado = {
+
+        'Pendiente':
+          'En producción',
+
+        'En producción':
+          'Entregado'
+
+      }
+
+
+      if (
+        pedido.estado_actual ===
+        'Entregado'
+      ) {
+
+        throw new Error(
+          `El pedido ${pedido.folio} ya fue entregado y no puede cambiar de estado.`
+        )
+
+      }
+
+
+      if (
+        pedido.estado_actual ===
+        estado
+      ) {
+
+        throw new Error(
+          `El pedido ${pedido.folio} ya se encuentra en "${estado}".`
+        )
+
+      }
+
+
+      if (
+        siguienteEstado[
+          pedido.estado_actual
+        ] !== estado
+      ) {
+
+        throw new Error(
+          `El pedido ${pedido.folio} está en "${pedido.estado_actual}" y solo puede pasar a "${siguienteEstado[pedido.estado_actual]}".`
+        )
+
+      }
+
+
+      /* =====================================================
+         EN PRODUCCIÓN O ENTREGADO: COMPROBAR PAGO DEL 100%
          ===================================================== */
 
       if (
         estado ===
-        'En producción'
+          'En producción' ||
+        estado ===
+          'Entregado'
       ) {
 
         /* ================= TOTAL DEL PEDIDO ================= */
@@ -188,8 +254,14 @@ router.patch(
           totalPedido
         ) {
 
+          const accion =
+            estado === 'Entregado'
+              ? 'marcarse como entregado'
+              : 'pasar a producción'
+
+
           throw new Error(
-            `El pedido ${pedido.folio} no puede pasar a producción porque todavía no está pagado al 100%.`
+            `El pedido ${pedido.folio} no puede ${accion} porque todavía no está pagado al 100%.`
           )
 
         }
