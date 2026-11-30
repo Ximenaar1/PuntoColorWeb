@@ -1,0 +1,373 @@
+/* ==================== DETALLE DEL PRODUCTO ==================== */
+
+.detalle-producto {
+  padding: 45px 8% 80px;
+}
+
+
+/* ==================== REGRESAR ==================== */
+
+.regresar-catalogo {
+  margin-bottom: 30px;
+  background: transparent;
+  border: none;
+  color: #686873;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.regresar-catalogo:hover {
+  color: #e6005c;
+}
+
+
+/* ==================== CONTENIDO ==================== */
+
+.detalle-producto-contenido {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 45px;
+  align-items: start;
+}
+
+
+/* ==================== INFORMACIÓN ==================== */
+
+.informacion-detalle-producto {
+  min-height: 500px;
+  padding: 55px;
+  border-radius: 24px;
+  background: linear-gradient(
+    135deg,
+    #fff1f6,
+    #f7f8fc,
+    #eafcff
+  );
+}
+
+.categoria-detalle-producto {
+  display: inline-block;
+  margin-bottom: 20px;
+  background: white;
+  border-radius: 20px;
+  color: #e6005c;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.informacion-detalle-producto h1 {
+  margin-bottom: 18px;
+  color: #252530;
+  font-size: 42px;
+}
+
+.descripcion-detalle-producto {
+  max-width: 550px;
+  margin-bottom: 45px;
+  color: #686873;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+
+/* ==================== PRECIO ==================== */
+
+.precio-detalle-producto {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.precio-detalle-producto span {
+  color: #8b8b95;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.precio-detalle-producto strong {
+  color: #e6005c;
+  font-size: 38px;
+}
+
+.precio-detalle-producto small {
+  color: #8b8b95;
+}
+
+
+/* ==================== CONFIGURADOR ==================== */
+
+.configurador-producto {
+  background: white;
+  border-radius: 24px;
+  padding: 35px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.07);
+}
+
+.subtitulo-configurador {
+  display: block;
+  margin-bottom: 30px;
+  color: #e6005c;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+
+/* ==================== GRUPOS ==================== */
+
+.grupo-opciones-producto {
+  margin-bottom: 28px;
+}
+
+.grupo-opciones-producto label {
+  display: block;
+  margin-bottom: 12px;
+  color: #252530;
+  font-weight: bold;
+}
+
+
+/* ==================== OPCIONES ==================== */
+
+.opciones-botones-producto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.opciones-botones-producto button {
+  min-width: 65px;
+  background: #f7f8fc;
+  border: 1px solid #dddde5;
+  border-radius: 10px;
+  color: #52525c;
+  cursor: pointer;
+  padding: 12px 16px;
+  font-weight: bold;
+}
+
+.opciones-botones-producto button:hover:not(:disabled) {
+  border-color: #e6005c;
+  color: #e6005c;
+}
+
+.opciones-botones-producto .opcion-producto-seleccionada {
+  background: #fff0f5;
+  border-color: #e6005c;
+  color: #e6005c;
+}
+
+.opciones-botones-producto button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+
+/* ==================== CANTIDAD ==================== */
+
+.selector-cantidad-producto {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  border: 1px solid #dddde5;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.selector-cantidad-producto button {
+  width: 45px;
+  height: 45px;
+  background: #f7f8fc;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.selector-cantidad-producto input {
+  width: 70px;
+  height: 45px;
+  border: none;
+  border-left: 1px solid #dddde5;
+  border-right: 1px solid #dddde5;
+  outline: none;
+  text-align: center;
+  font-weight: bold;
+}
+
+
+/* ==================== DISPONIBILIDAD ==================== */
+
+.disponibilidad-producto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 25px;
+  color: #52525c;
+  font-size: 13px;
+}
+
+.punto-disponible,
+.punto-agotado {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.punto-disponible {
+  background: #15956b;
+}
+
+.punto-agotado {
+  background: #b75b5b;
+}
+
+
+/* ==================== RESUMEN ==================== */
+
+.resumen-configuracion-producto {
+  margin-bottom: 25px;
+  background: #f7f8fc;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.resumen-configuracion-producto > span {
+  display: block;
+  margin-bottom: 12px;
+  color: #8b8b95;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.resumen-configuracion-producto p {
+  margin: 7px 0;
+  color: #52525c;
+}
+
+
+/* ==================== AGREGAR ==================== */
+
+.boton-agregar-detalle {
+  width: 100%;
+  background: #e6005c;
+  border: none;
+  border-radius: 11px;
+  color: white;
+  cursor: pointer;
+  padding: 16px;
+  font-weight: bold;
+}
+
+.boton-agregar-detalle:hover:not(:disabled) {
+  background: #c90050;
+}
+
+.boton-agregar-detalle:disabled {
+  background: #c9c9cf;
+  cursor: not-allowed;
+}
+
+
+/* ==================== SIN PRODUCTO ==================== */
+
+.sin-producto {
+  max-width: 600px;
+  margin: auto;
+  background: white;
+  border-radius: 20px;
+  padding: 50px;
+  text-align: center;
+}
+
+.sin-producto h1 {
+  margin-bottom: 25px;
+}
+
+.sin-producto button {
+  background: #e6005c;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  padding: 14px 20px;
+  font-weight: bold;
+}
+
+
+/* ==================== MODO OSCURO ==================== */
+
+body.modo-oscuro .informacion-detalle-producto {
+  background: linear-gradient(
+    135deg,
+    #291923,
+    #191b23,
+    #14252a
+  );
+}
+
+body.modo-oscuro .informacion-detalle-producto h1,
+body.modo-oscuro .grupo-opciones-producto label {
+  color: white;
+}
+
+body.modo-oscuro .descripcion-detalle-producto {
+  color: #b9bac3;
+}
+
+body.modo-oscuro .configurador-producto,
+body.modo-oscuro .sin-producto {
+  background: #1b1e27;
+}
+
+body.modo-oscuro .opciones-botones-producto button,
+body.modo-oscuro .selector-cantidad-producto button,
+body.modo-oscuro .selector-cantidad-producto input,
+body.modo-oscuro .resumen-configuracion-producto {
+  background: #242731;
+  border-color: #3b3e49;
+  color: white;
+}
+
+body.modo-oscuro .opciones-botones-producto .opcion-producto-seleccionada {
+  background: #341725;
+  border-color: #e6005c;
+  color: #ff3b82;
+}
+
+body.modo-oscuro .resumen-configuracion-producto p {
+  color: #d8d9df;
+}
+
+
+/* ==================== RESPONSIVO ==================== */
+
+@media (max-width: 900px) {
+
+  .detalle-producto-contenido {
+    grid-template-columns: 1fr;
+  }
+
+  .informacion-detalle-producto {
+    min-height: auto;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .detalle-producto {
+    padding: 30px 5%;
+  }
+
+  .informacion-detalle-producto,
+  .configurador-producto {
+    padding: 25px;
+  }
+
+  .informacion-detalle-producto h1 {
+    font-size: 34px;
+  }
+
+}

@@ -1,0 +1,428 @@
+/* =========================================================
+   BOTÓN DE TEMA
+   ========================================================= */
+
+.boton-tema {
+  border: 1px solid #dddde5 !important;
+  border-radius: 20px !important;
+  padding: 7px 12px !important;
+  font-size: 11px !important;
+}
+
+.boton-tema-admin {
+  margin-top: auto;
+  margin-bottom: 10px;
+  background: transparent;
+  border: 1px solid #dddde5;
+  border-radius: 10px;
+  color: #52525c;
+  cursor: pointer;
+  padding: 13px;
+  font-weight: bold;
+}
+
+
+/* =========================================================
+   TRANSICIÓN DE TEMA
+   ========================================================= */
+
+body,
+.encabezado,
+.pagina,
+.producto-catalogo,
+.categoria,
+.tarjeta-sesion,
+.menu-administrador,
+.contenido-administrador,
+.lista-productos-admin,
+.lista-categorias-admin,
+.inventario-admin,
+.pedidos-admin,
+.pagos-admin,
+.lista-usuarios-admin,
+.formulario-producto-admin {
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+
+/* =========================================================
+   MODO OSCURO GENERAL
+   ========================================================= */
+
+body.modo-oscuro {
+  background: #11131a;
+  color: #f2f2f5;
+}
+
+body.modo-oscuro .pagina {
+  background: #11131a;
+}
+
+
+/* ==================== ENCABEZADO ==================== */
+
+body.modo-oscuro .encabezado {
+  background: #181a23;
+  border-bottom-color: #2c2f3a;
+}
+
+body.modo-oscuro .menu button {
+  color: #ececf2;
+}
+
+body.modo-oscuro .menu button:hover {
+  color: #ff3b82;
+}
+
+body.modo-oscuro .boton-tema {
+  border-color: #3b3e49 !important;
+  background: #22252f !important;
+}
+
+
+/* ==================== INICIO ==================== */
+
+body.modo-oscuro .bienvenida {
+  background: linear-gradient(
+    135deg,
+    #291923 0%,
+    #191b23 50%,
+    #14252a 100%
+  );
+}
+
+body.modo-oscuro .texto-bienvenida h1 {
+  color: #ffffff;
+}
+
+body.modo-oscuro .texto-bienvenida p {
+  color: #b9bac3;
+}
+
+body.modo-oscuro .categoria {
+  background: #1b1e27;
+  border-color: #2d303b;
+}
+
+body.modo-oscuro .categoria:hover {
+  border-color: #e6005c;
+}
+
+body.modo-oscuro .categoria p {
+  color: #b9bac3;
+}
+
+
+/* ==================== CATÁLOGO ==================== */
+
+body.modo-oscuro .titulo-catalogo h1,
+body.modo-oscuro .titulo-personalizacion h1,
+body.modo-oscuro .titulo-carrito h1,
+body.modo-oscuro .titulo-entrega h1,
+body.modo-oscuro .titulo-resumen h1,
+body.modo-oscuro .titulo-pedidos h1 {
+  color: #ffffff;
+}
+
+body.modo-oscuro .titulo-catalogo p,
+body.modo-oscuro .titulo-personalizacion p,
+body.modo-oscuro .titulo-carrito p,
+body.modo-oscuro .titulo-entrega p,
+body.modo-oscuro .titulo-resumen p,
+body.modo-oscuro .titulo-pedidos p {
+  color: #b9bac3;
+}
+
+body.modo-oscuro .producto-catalogo {
+  background: #1b1e27;
+  border-color: #2d303b;
+}
+
+body.modo-oscuro .producto-catalogo h2 {
+  color: #ffffff;
+}
+
+body.modo-oscuro .producto-catalogo p {
+  color: #b9bac3;
+}
+
+body.modo-oscuro .precio-producto strong {
+  color: #ffffff;
+}
+
+body.modo-oscuro .categoria-producto {
+  background: #341725;
+}
+
+body.modo-oscuro .catalogo-vacio {
+  background: #1b1e27;
+}
+
+
+/* ==================== PERSONALIZACIÓN ==================== */
+
+body.modo-oscuro .opciones-personalizacion button {
+  background: #1b1e27;
+  border-color: #2d303b;
+  color: white;
+}
+
+body.modo-oscuro .opciones-personalizacion span {
+  color: #b9bac3;
+}
+
+
+/* ==================== CARRITO ==================== */
+
+body.modo-oscuro .producto-carrito,
+body.modo-oscuro .resumen-carrito,
+body.modo-oscuro .carrito-vacio {
+  background: #1b1e27;
+}
+
+body.modo-oscuro .datos-carrito span,
+body.modo-oscuro .resumen-carrito p {
+  color: #b9bac3;
+}
+
+body.modo-oscuro .cantidad-carrito input {
+  background: #242731;
+  border-color: #3b3e49;
+  color: white;
+}
+
+body.modo-oscuro .boton-eliminar,
+body.modo-oscuro .boton-regresar,
+body.modo-oscuro .boton-editar-entrega {
+  background: #242731;
+  border-color: #3b3e49;
+  color: white;
+}
+
+
+/* ==================== ENTREGA ==================== */
+
+body.modo-oscuro .opciones-entrega label,
+body.modo-oscuro .informacion-recoger,
+body.modo-oscuro .direccion-envio {
+  background: #1b1e27;
+  border-color: #2d303b;
+}
+
+body.modo-oscuro .opciones-entrega .entrega-seleccionada {
+  background: #2b1721;
+  border-color: #e6005c;
+}
+
+body.modo-oscuro .opciones-entrega strong,
+body.modo-oscuro .informacion-recoger h2,
+body.modo-oscuro .direccion-envio h2 {
+  color: #ffffff;
+}
+
+body.modo-oscuro .opciones-entrega span,
+body.modo-oscuro .informacion-recoger p {
+  color: #b9bac3;
+}
+
+body.modo-oscuro .campos-entrega input,
+body.modo-oscuro .campos-entrega textarea {
+  background: #242731;
+  border-color: #3b3e49;
+  color: white;
+}
+
+
+/* ==================== RESUMEN COMPRA ==================== */
+
+body.modo-oscuro .resumen-productos,
+body.modo-oscuro .resumen-entrega,
+body.modo-oscuro .resumen-total {
+  background: #1b1e27;
+}
+
+body.modo-oscuro .producto-resumen {
+  border-bottom-color: #30333d;
+}
+
+body.modo-oscuro .producto-resumen span,
+body.modo-oscuro .resumen-entrega p,
+body.modo-oscuro .aviso-pago p {
+  color: #b9bac3;
+}
+
+body.modo-oscuro .aviso-pago {
+  background: #301722;
+}
+
+
+/* ==================== MIS PEDIDOS ==================== */
+
+body.modo-oscuro .pedido {
+  background: #1b1e27;
+}
+
+body.modo-oscuro .pedido-datos span {
+  color: #b9bac3;
+}
+
+
+/* ==================== SESIÓN Y REGISTRO ==================== */
+
+body.modo-oscuro .zona-sesion {
+  background: linear-gradient(
+    135deg,
+    #15171e,
+    #251820
+  );
+}
+
+body.modo-oscuro .tarjeta-sesion {
+  background: #1b1e27;
+  color: white;
+}
+
+body.modo-oscuro .tarjeta-sesion p {
+  color: #b9bac3;
+}
+
+body.modo-oscuro .tarjeta-sesion input {
+  background: #242731;
+  border-color: #3b3e49;
+  color: white;
+}
+
+
+/* =========================================================
+   ADMINISTRADOR OSCURO
+   ========================================================= */
+
+body.modo-oscuro .pagina-administrador {
+  background: #11131a;
+}
+
+body.modo-oscuro .menu-administrador {
+  background: #181a23;
+  border-right-color: #2c2f3a;
+}
+
+body.modo-oscuro .opciones-administrador button {
+  color: #d8d9df;
+}
+
+body.modo-oscuro .opciones-administrador button:hover {
+  background: #301722;
+  color: #ff3b82;
+}
+
+body.modo-oscuro .opciones-administrador .opcion-admin-activa {
+  background: #301722;
+  color: #ff3b82;
+}
+
+body.modo-oscuro .boton-tema-admin {
+  background: #22252f;
+  border-color: #3b3e49;
+  color: white;
+}
+
+body.modo-oscuro .contenido-administrador {
+  background: #11131a;
+}
+
+body.modo-oscuro .bienvenida-admin {
+  background: linear-gradient(
+    135deg,
+    #2b1721,
+    #14252a
+  );
+}
+
+body.modo-oscuro .bienvenida-admin h1,
+body.modo-oscuro .encabezado-admin h1 {
+  color: white;
+}
+
+body.modo-oscuro .bienvenida-admin p,
+body.modo-oscuro .encabezado-admin p {
+  color: #b9bac3;
+}
+
+
+/* ==================== TARJETAS ADMIN ==================== */
+
+body.modo-oscuro .tarjetas-admin article,
+body.modo-oscuro .resumen-inventario article,
+body.modo-oscuro .resumen-pedidos-admin article,
+body.modo-oscuro .resumen-pagos-admin article,
+body.modo-oscuro .resumen-usuarios-admin article {
+  background: #1b1e27;
+}
+
+
+/* ==================== TABLAS ADMIN ==================== */
+
+body.modo-oscuro .actividad-admin,
+body.modo-oscuro .lista-productos-admin,
+body.modo-oscuro .lista-categorias-admin,
+body.modo-oscuro .inventario-admin,
+body.modo-oscuro .pedidos-admin,
+body.modo-oscuro .pagos-admin,
+body.modo-oscuro .lista-usuarios-admin,
+body.modo-oscuro .detalle-pedido-admin,
+body.modo-oscuro .formulario-pago-admin,
+body.modo-oscuro .formulario-producto-admin {
+  background: #1b1e27;
+}
+
+body.modo-oscuro .fila-admin,
+body.modo-oscuro .fila-producto-admin,
+body.modo-oscuro .fila-categoria-admin,
+body.modo-oscuro .fila-inventario,
+body.modo-oscuro .fila-pedido-admin,
+body.modo-oscuro .fila-pago-admin,
+body.modo-oscuro .fila-usuario-admin {
+  border-bottom-color: #30333d;
+}
+
+
+/* ==================== CAMPOS ADMIN ==================== */
+
+body.modo-oscuro .buscador-admin input,
+body.modo-oscuro .formulario-producto-admin input,
+body.modo-oscuro .formulario-producto-admin select,
+body.modo-oscuro .formulario-producto-admin textarea,
+body.modo-oscuro .campo-existencia,
+body.modo-oscuro .selector-estado-pedido,
+body.modo-oscuro .formulario-pago-admin select {
+  background: #242731;
+  border-color: #3b3e49;
+  color: white;
+}
+
+body.modo-oscuro input::placeholder,
+body.modo-oscuro textarea::placeholder {
+  color: #858791;
+}
+
+
+/* ==================== DETALLE ADMIN ==================== */
+
+body.modo-oscuro .datos-pedido-admin div {
+  background: #242731;
+}
+
+
+/* ==================== TEXTOS SECUNDARIOS ==================== */
+
+body.modo-oscuro .tarjetas-admin p,
+body.modo-oscuro .resumen-inventario p,
+body.modo-oscuro .resumen-pedidos-admin p,
+body.modo-oscuro .resumen-pagos-admin p,
+body.modo-oscuro .resumen-usuarios-admin p,
+body.modo-oscuro .fila-categoria-admin > span {
+  color: #b9bac3;
+}

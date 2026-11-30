@@ -1,0 +1,618 @@
+/* =========================================================
+   RESUMEN DE PAGOS
+   ========================================================= */
+
+.resumen-pagos-admin {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, 1fr);
+
+  gap: 18px;
+
+  margin:
+    30px 0;
+}
+
+
+.resumen-pagos-admin article {
+  background: #ffffff;
+
+  border:
+    1px solid #e8e8ee;
+
+  border-radius: 15px;
+
+  padding: 22px;
+
+  box-shadow:
+    0 5px 20px
+    rgba(0, 0, 0, 0.04);
+}
+
+
+.resumen-pagos-admin article > span {
+  display: block;
+
+  margin-bottom: 10px;
+
+  color: #777783;
+
+  font-size: 11px;
+
+  font-weight: 800;
+}
+
+
+.resumen-pagos-admin article > strong {
+  display: block;
+
+  color: #23232e;
+
+  font-size: 27px;
+}
+
+
+.resumen-pagos-admin article p {
+  margin:
+    7px 0 0;
+
+  color: #777783;
+
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   CONTENEDOR DE PAGOS
+   ========================================================= */
+
+.pagos-admin {
+  background: white;
+
+  border:
+    1px solid #e8e8ee;
+
+  border-radius: 15px;
+
+  padding: 22px;
+
+  overflow-x: auto;
+}
+
+
+/* =========================================================
+   BUSCADOR
+   ========================================================= */
+
+.buscador-pagos-admin {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 20px;
+}
+
+
+.buscador-pagos-admin input {
+  flex: 1;
+
+  min-width: 250px;
+
+  padding: 13px 15px;
+
+  border:
+    1px solid #dcdce4;
+
+  border-radius: 9px;
+
+  outline: none;
+}
+
+
+.buscador-pagos-admin input:focus {
+  border-color: #ee0060;
+}
+
+
+.boton-actualizar-pagos {
+  padding:
+    13px 18px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background: #24242f;
+
+  color: white;
+
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+
+.boton-actualizar-pagos:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   FILAS
+   ========================================================= */
+
+.fila-pago-admin {
+  display: grid;
+
+  grid-template-columns:
+    130px
+    minmax(170px, 1.5fr)
+    130px
+    100px
+    130px
+    120px
+    110px;
+
+  align-items: center;
+
+  gap: 15px;
+
+  min-width: 950px;
+
+  padding:
+    16px 12px;
+
+  border-bottom:
+    1px solid #eeeeF2;
+
+  font-size: 13px;
+}
+
+
+.encabezado-pagos-admin {
+  background: #f6f6f9;
+
+  border-radius: 8px;
+
+  color: #777783;
+
+  font-size: 10px;
+
+  font-weight: 800;
+}
+
+
+.fila-pago-admin > strong {
+  color: #252530;
+}
+
+
+.pago-completo-admin {
+  display: inline-flex;
+
+  width: fit-content;
+
+  padding:
+    6px 10px;
+
+  border-radius: 20px;
+
+  background: #e9f8ee;
+
+  color: #17823b;
+
+  font-weight: 800;
+}
+
+
+.pago-pendiente-admin {
+  display: inline-flex;
+
+  width: fit-content;
+
+  padding:
+    6px 10px;
+
+  border-radius: 20px;
+
+  background: #fff2da;
+
+  color: #b56900;
+
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   BOTONES
+   ========================================================= */
+
+.boton-registrar-pago {
+  padding:
+    9px 13px;
+
+  border:
+    1px solid #ee0060;
+
+  border-radius: 8px;
+
+  background: white;
+
+  color: #ee0060;
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+
+.boton-registrar-pago:hover {
+  background: #ee0060;
+
+  color: white;
+}
+
+
+.boton-pagado-admin {
+  padding:
+    9px 13px;
+
+  border: none;
+
+  border-radius: 8px;
+
+  background: #e9f8ee;
+
+  color: #17823b;
+
+  font-size: 11px;
+
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   MENSAJES
+   ========================================================= */
+
+.mensaje-pagos-admin {
+  padding: 30px;
+
+  text-align: center;
+
+  color: #777783;
+}
+
+
+/* =========================================================
+   FONDO DEL MODAL
+   ========================================================= */
+
+.fondo-pago-admin {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 9999;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  padding: 25px;
+
+  background:
+    rgba(
+      0,
+      0,
+      0,
+      0.58
+    );
+}
+
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+
+.modal-pago-admin {
+  width: 100%;
+
+  max-width: 650px;
+
+  max-height: 90vh;
+
+  overflow-y: auto;
+
+  background: white;
+
+  border-radius: 18px;
+
+  padding: 30px;
+
+  box-shadow:
+    0 25px 70px
+    rgba(
+      0,
+      0,
+      0,
+      0.28
+    );
+}
+
+
+/* =========================================================
+   CABECERA MODAL
+   ========================================================= */
+
+.titulo-formulario-pago {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: flex-start;
+
+  gap: 20px;
+
+  margin-bottom: 25px;
+}
+
+
+.titulo-formulario-pago span {
+  color: #ee0060;
+
+  font-size: 10px;
+
+  font-weight: 800;
+}
+
+
+.titulo-formulario-pago h2 {
+  margin:
+    5px 0 0;
+
+  color: #24242f;
+
+  font-size: 28px;
+}
+
+
+.boton-cerrar-pago-admin {
+  width: 38px;
+  height: 38px;
+
+  border:
+    1px solid #ddddE5;
+
+  border-radius: 50%;
+
+  background: white;
+
+  color: #555;
+
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   INFORMACIÓN DEL PAGO
+   ========================================================= */
+
+.informacion-pago-admin {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, 1fr);
+
+  gap: 12px;
+
+  margin-bottom: 25px;
+}
+
+
+.informacion-pago-admin article {
+  padding: 15px;
+
+  background: #f7f7fa;
+
+  border-radius: 10px;
+}
+
+
+.informacion-pago-admin article span {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #777783;
+
+  font-size: 9px;
+
+  font-weight: 800;
+}
+
+
+.informacion-pago-admin article strong {
+  color: #24242f;
+}
+
+
+.saldo-pago-admin {
+  color: #ee0060 !important;
+}
+
+
+/* =========================================================
+   FORMULARIO
+   ========================================================= */
+
+.formulario-registro-pago {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 10px;
+}
+
+
+.formulario-registro-pago label {
+  margin-top: 5px;
+
+  color: #33333e;
+
+  font-size: 12px;
+
+  font-weight: 700;
+}
+
+
+.formulario-registro-pago select,
+.formulario-registro-pago input {
+  width: 100%;
+
+  padding:
+    13px 14px;
+
+  border:
+    1px solid #dcdce4;
+
+  border-radius: 9px;
+
+  background: white;
+
+  font-size: 14px;
+
+  outline: none;
+}
+
+
+.formulario-registro-pago select:focus,
+.formulario-registro-pago input:focus {
+  border-color: #ee0060;
+}
+
+
+.formulario-registro-pago small {
+  color: #777783;
+
+  font-size: 11px;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   AVISO
+   ========================================================= */
+
+.aviso-pago-admin {
+  margin-top: 15px;
+
+  padding: 18px;
+
+  border-radius: 11px;
+
+  background: #fff0f6;
+}
+
+
+.aviso-pago-admin > strong {
+  color: #ee0060;
+}
+
+
+.aviso-pago-admin p {
+  margin:
+    7px 0 0;
+
+  color: #555561;
+
+  font-size: 12px;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   CONFIRMAR
+   ========================================================= */
+
+.boton-confirmar-pago {
+  width: 100%;
+
+  margin-top: 12px;
+
+  padding: 14px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background: #ee0060;
+
+  color: white;
+
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+
+.boton-confirmar-pago:hover {
+  background: #cf0053;
+}
+
+
+.boton-confirmar-pago:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
+
+@media (
+  max-width: 1100px
+) {
+
+  .resumen-pagos-admin {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+}
+
+
+@media (
+  max-width: 650px
+) {
+
+  .resumen-pagos-admin {
+    grid-template-columns:
+      1fr;
+  }
+
+
+  .informacion-pago-admin {
+    grid-template-columns:
+      1fr;
+  }
+
+
+  .modal-pago-admin {
+    padding: 20px;
+  }
+
+}

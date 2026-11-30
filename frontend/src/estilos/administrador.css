@@ -1,0 +1,1494 @@
+/* =========================================================
+   ESTRUCTURA GENERAL DEL ADMINISTRADOR
+   ========================================================= */
+
+.administrador {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  width: 100%;
+  min-height: 100vh;
+  background: #f6f7fb;
+}
+
+
+/* =========================================================
+   MENÚ LATERAL
+   ========================================================= */
+
+.menu-administrador {
+  position: sticky;
+  top: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 290px;
+  height: 100vh;
+
+  padding: 30px 24px;
+
+  background: #ffffff;
+
+  border-right: 1px solid #ececf1;
+
+  overflow-y: auto;
+}
+
+
+.logo-administrador {
+  display: block;
+
+  width: 170px;
+  max-height: 100px;
+
+  margin: 0 auto 20px;
+
+  object-fit: contain;
+}
+
+
+.titulo-menu-administrador {
+  margin-bottom: 30px;
+
+  text-align: center;
+}
+
+
+.titulo-menu-administrador span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #777782;
+
+  font-size: 11px;
+  font-weight: bold;
+}
+
+
+.titulo-menu-administrador strong {
+  display: block;
+
+  color: #e6005c;
+
+  font-size: 19px;
+}
+
+
+/* =========================================================
+   NAVEGACIÓN
+   ========================================================= */
+
+.navegacion-administrador {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+
+.navegacion-administrador button {
+  width: 100%;
+
+  padding: 15px 17px;
+
+  background: transparent;
+
+  border: none;
+  border-radius: 12px;
+
+  color: #16161d;
+
+  cursor: pointer;
+
+  text-align: left;
+
+  font-size: 12px;
+  font-weight: bold;
+
+  transition: 0.2s;
+}
+
+
+.navegacion-administrador button:hover {
+  background: #fff0f5;
+
+  color: #e6005c;
+}
+
+
+/* =========================================================
+   ACCIONES DEL MENÚ
+   ========================================================= */
+
+.acciones-menu-administrador {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  margin-top: auto;
+}
+
+
+.boton-tema-administrador,
+.boton-cerrar-administrador {
+  width: 100%;
+
+  padding: 14px;
+
+  border-radius: 11px;
+
+  cursor: pointer;
+
+  font-size: 11px;
+  font-weight: bold;
+}
+
+
+.boton-tema-administrador {
+  background: transparent;
+
+  border: 1px solid #dddde5;
+
+  color: #252530;
+}
+
+
+.boton-cerrar-administrador {
+  background: transparent;
+
+  border: 1px solid #e6005c;
+
+  color: #e6005c;
+}
+
+
+.boton-cerrar-administrador:hover {
+  background: #e6005c;
+
+  color: white;
+}
+
+
+/* =========================================================
+   CONTENIDO PRINCIPAL
+   ========================================================= */
+
+.contenido-administrador {
+  width: 100%;
+  min-width: 0;
+
+  padding: 40px 45px 70px;
+
+  background: #f6f7fb;
+}
+
+
+/* =========================================================
+   ENCABEZADO GENERAL
+   ========================================================= */
+
+.encabezado-admin {
+  margin-bottom: 30px;
+}
+
+
+.encabezado-admin > span {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #e6005c;
+
+  font-size: 11px;
+  font-weight: bold;
+}
+
+
+.encabezado-admin h1 {
+  margin: 0 0 8px;
+
+  color: #22222d;
+
+  font-size: 40px;
+}
+
+
+.encabezado-admin p {
+  margin: 0;
+
+  color: #686873;
+
+  font-size: 16px;
+}
+
+
+/* =========================================================
+   PANEL DE INICIO
+   ========================================================= */
+
+.panel-administrador {
+  width: 100%;
+}
+
+
+.encabezado-panel-administrador {
+  margin-bottom: 35px;
+}
+
+
+.encabezado-panel-administrador > span {
+  color: #e6005c;
+
+  font-size: 11px;
+  font-weight: bold;
+}
+
+
+.encabezado-panel-administrador h1 {
+  margin: 7px 0;
+
+  color: #22222d;
+
+  font-size: 40px;
+}
+
+
+.encabezado-panel-administrador p {
+  color: #686873;
+}
+
+
+.tarjetas-panel-administrador {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 20px;
+}
+
+
+.tarjeta-panel-administrador {
+  min-height: 180px;
+
+  padding: 25px;
+
+  background: white;
+
+  border: 1px solid #ececf1;
+  border-radius: 18px;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+}
+
+
+.tarjeta-panel-administrador > span {
+  display: block;
+
+  margin-bottom: 10px;
+
+  color: #e6005c;
+
+  font-size: 10px;
+  font-weight: bold;
+}
+
+
+.tarjeta-panel-administrador strong {
+  display: block;
+
+  margin-bottom: 10px;
+
+  color: #252530;
+
+  font-size: 22px;
+}
+
+
+.tarjeta-panel-administrador p {
+  color: #686873;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   BUSCADOR GENERAL
+   ========================================================= */
+
+.buscador-admin {
+  margin-bottom: 20px;
+}
+
+
+.buscador-admin input {
+  width: 100%;
+
+  padding: 13px 15px;
+
+  background: white;
+
+  border: 1px solid #dddde5;
+  border-radius: 10px;
+
+  outline: none;
+
+  color: #252530;
+
+  font-size: 13px;
+}
+
+
+.buscador-admin input:focus {
+  border-color: #e6005c;
+}
+
+
+/* =========================================================
+   PRODUCTOS
+   ========================================================= */
+
+.productos-admin-contenido {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 0.8fr);
+
+  gap: 25px;
+
+  align-items: start;
+}
+
+
+.lista-productos-admin {
+  min-width: 0;
+}
+
+
+.tabla-productos-admin {
+  overflow: hidden;
+
+  background: white;
+
+  border: 1px solid #ececf1;
+  border-radius: 16px;
+}
+
+
+.fila-producto-admin {
+  display: grid;
+
+  grid-template-columns:
+    1.4fr
+    1fr
+    110px
+    110px
+    180px;
+
+  gap: 15px;
+
+  align-items: center;
+
+  min-height: 65px;
+
+  padding: 15px 18px;
+
+  border-bottom: 1px solid #eeeeF2;
+}
+
+
+.fila-producto-admin:last-child {
+  border-bottom: none;
+}
+
+
+.encabezado-productos-admin {
+  min-height: 50px;
+
+  background: #fafafd;
+
+  color: #8b8b95;
+
+  font-size: 9px;
+  font-weight: bold;
+}
+
+
+.fila-producto-admin strong {
+  color: #252530;
+
+  font-size: 13px;
+}
+
+
+.fila-producto-admin > span {
+  color: #5f5f69;
+
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   FORMULARIO DE PRODUCTO/CATEGORÍA/USUARIO
+   ========================================================= */
+
+.formulario-producto-admin {
+  background: white;
+
+  border: 1px solid #ececf1;
+  border-radius: 17px;
+
+  padding: 25px;
+
+  box-shadow: 0 7px 25px rgba(0, 0, 0, 0.04);
+}
+
+
+.formulario-producto-admin h2 {
+  margin: 0 0 22px;
+
+  color: #252530;
+
+  font-size: 22px;
+}
+
+
+.formulario-producto-admin form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+}
+
+
+.formulario-producto-admin label {
+  margin-top: 7px;
+
+  color: #252530;
+
+  font-size: 11px;
+  font-weight: bold;
+}
+
+
+.formulario-producto-admin input,
+.formulario-producto-admin textarea,
+.formulario-producto-admin select {
+  width: 100%;
+
+  padding: 12px 13px;
+
+  background: #f7f8fc;
+
+  border: 1px solid #dddde5;
+  border-radius: 9px;
+
+  outline: none;
+
+  color: #252530;
+
+  font-size: 13px;
+}
+
+
+.formulario-producto-admin textarea {
+  min-height: 90px;
+
+  resize: vertical;
+}
+
+
+.formulario-producto-admin input:focus,
+.formulario-producto-admin textarea:focus,
+.formulario-producto-admin select:focus {
+  border-color: #e6005c;
+}
+
+
+/* =========================================================
+   BOTONES GENERALES
+   ========================================================= */
+
+.boton-guardar-admin {
+  margin-top: 12px;
+
+  padding: 13px 16px;
+
+  background: #e6005c;
+
+  border: none;
+  border-radius: 9px;
+
+  color: white;
+
+  cursor: pointer;
+
+  font-size: 11px;
+  font-weight: bold;
+}
+
+
+.boton-guardar-admin:hover {
+  background: #c90050;
+}
+
+
+.boton-cancelar-admin {
+  padding: 12px 16px;
+
+  background: transparent;
+
+  border: 1px solid #d8d8df;
+  border-radius: 9px;
+
+  color: #52525c;
+
+  cursor: pointer;
+
+  font-size: 11px;
+  font-weight: bold;
+}
+
+
+.acciones-producto-admin {
+  display: flex;
+
+  gap: 7px;
+
+  flex-wrap: wrap;
+}
+
+
+.acciones-producto-admin button {
+  padding: 8px 10px;
+
+  background: transparent;
+
+  border: 1px solid #d8d8df;
+  border-radius: 8px;
+
+  color: #252530;
+
+  cursor: pointer;
+
+  font-size: 9px;
+  font-weight: bold;
+}
+
+
+.acciones-producto-admin button:hover {
+  border-color: #e6005c;
+
+  color: #e6005c;
+}
+
+
+/* =========================================================
+   ESTADOS
+   ========================================================= */
+
+.estado-activo {
+  display: inline-block;
+
+  width: fit-content;
+
+  padding: 7px 11px;
+
+  background: #e9f8ef;
+
+  border-radius: 20px;
+
+  color: #14744f !important;
+
+  font-size: 9px !important;
+  font-weight: bold;
+}
+
+
+.estado-inactivo {
+  display: inline-block;
+
+  width: fit-content;
+
+  padding: 7px 11px;
+
+  background: #f8eded;
+
+  border-radius: 20px;
+
+  color: #9c4e4e !important;
+
+  font-size: 9px !important;
+  font-weight: bold;
+}
+
+
+/* =========================================================
+   CATEGORÍAS
+   ========================================================= */
+
+.categorias-admin-contenido {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 0.8fr);
+
+  gap: 25px;
+
+  align-items: start;
+}
+
+
+.tabla-categorias-admin {
+  overflow: hidden;
+
+  background: white;
+
+  border: 1px solid #ececf1;
+  border-radius: 16px;
+}
+
+
+.fila-categoria-admin {
+  display: grid;
+
+  grid-template-columns:
+    1fr
+    2fr
+    170px;
+
+  gap: 20px;
+
+  align-items: center;
+
+  min-height: 64px;
+
+  padding: 15px 18px;
+
+  border-bottom: 1px solid #eeeeF2;
+}
+
+
+.fila-categoria-admin:last-child {
+  border-bottom: none;
+}
+
+
+.encabezado-categorias-admin {
+  min-height: 50px;
+
+  background: #fafafd;
+
+  color: #8b8b95;
+
+  font-size: 9px;
+  font-weight: bold;
+}
+
+
+.fila-categoria-admin strong {
+  color: #252530;
+
+  font-size: 13px;
+}
+
+
+.fila-categoria-admin > span {
+  color: #686873;
+
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   RESÚMENES
+   ========================================================= */
+
+.resumen-inventario,
+.resumen-pagos-admin,
+.resumen-usuarios-admin {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 18px;
+
+  margin-bottom: 25px;
+}
+
+
+.resumen-inventario {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+
+.resumen-inventario article,
+.resumen-pagos-admin article,
+.resumen-usuarios-admin article {
+  min-height: 125px;
+
+  padding: 20px;
+
+  background: white;
+
+  border-radius: 16px;
+
+  box-shadow: 0 7px 22px rgba(0, 0, 0, 0.04);
+}
+
+
+.resumen-inventario article > span,
+.resumen-pagos-admin article > span,
+.resumen-usuarios-admin article > span {
+  display: block;
+
+  margin-bottom: 10px;
+
+  color: #8b8b95;
+
+  font-size: 9px;
+  font-weight: bold;
+}
+
+
+.resumen-inventario article strong,
+.resumen-pagos-admin article strong,
+.resumen-usuarios-admin article strong {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #252530;
+
+  font-size: 25px;
+}
+
+
+.resumen-inventario article p,
+.resumen-pagos-admin article p,
+.resumen-usuarios-admin article p {
+  margin: 0;
+
+  color: #777781;
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   INVENTARIO
+   ========================================================= */
+
+.inventario-admin {
+  overflow: hidden;
+
+  background: white;
+
+  border: 1px solid #ececf1;
+  border-radius: 16px;
+}
+
+
+.inventario-admin .buscador-admin {
+  padding: 20px 20px 0;
+}
+
+
+.fila-inventario {
+  display: grid;
+
+  grid-template-columns:
+    1.5fr
+    1fr
+    130px
+    120px
+    120px;
+
+  gap: 18px;
+
+  align-items: center;
+
+  min-height: 68px;
+
+  padding: 15px 20px;
+
+  border-bottom: 1px solid #eeeeF2;
+}
+
+
+.fila-inventario:last-child {
+  border-bottom: none;
+}
+
+
+.encabezado-inventario {
+  min-height: 48px;
+
+  background: #fafafd;
+
+  color: #8b8b95;
+
+  font-size: 9px;
+  font-weight: bold;
+}
+
+
+.fila-inventario strong {
+  color: #252530;
+
+  font-size: 13px;
+}
+
+
+.fila-inventario small {
+  color: #8b8b95;
+
+  font-size: 10px;
+}
+
+
+.fila-inventario > span {
+  color: #52525c;
+
+  font-size: 12px;
+}
+
+
+.campo-existencia {
+  width: 100%;
+
+  padding: 10px;
+
+  border: 1px solid #dddde5;
+  border-radius: 8px;
+
+  outline: none;
+
+  text-align: center;
+}
+
+
+.campo-existencia:focus {
+  border-color: #e6005c;
+}
+
+
+.botones-existencia {
+  display: flex;
+
+  gap: 7px;
+}
+
+
+.botones-existencia button {
+  width: 36px;
+  height: 36px;
+
+  background: #252530;
+
+  border: none;
+  border-radius: 8px;
+
+  color: white;
+
+  cursor: pointer;
+
+  font-size: 17px;
+}
+
+
+.botones-existencia button:hover {
+  background: #e6005c;
+}
+
+
+.inventario-disponible,
+.inventario-bajo,
+.inventario-agotado {
+  display: inline-block;
+
+  width: fit-content;
+
+  padding: 7px 10px;
+
+  border-radius: 18px;
+
+  font-size: 9px !important;
+  font-weight: bold;
+}
+
+
+.inventario-disponible {
+  background: #e9f8ef;
+
+  color: #14744f !important;
+}
+
+
+.inventario-bajo {
+  background: #fff5d8;
+
+  color: #9c7100 !important;
+}
+
+
+.inventario-agotado {
+  background: #f8eded;
+
+  color: #a44d4d !important;
+}
+
+
+/* =========================================================
+   PAGOS
+   ========================================================= */
+
+.pagos-admin {
+  overflow: hidden;
+
+  background: white;
+
+  border: 1px solid #ececf1;
+  border-radius: 16px;
+}
+
+
+.pagos-admin .buscador-admin {
+  padding: 20px 20px 0;
+}
+
+
+.fila-pago-admin {
+  display: grid;
+
+  grid-template-columns:
+    0.8fr
+    1.3fr
+    0.8fr
+    0.7fr
+    1fr
+    1fr
+    110px;
+
+  gap: 15px;
+
+  align-items: center;
+
+  min-height: 65px;
+
+  padding: 15px 18px;
+
+  border-bottom: 1px solid #eeeeF2;
+}
+
+
+.fila-pago-admin:last-child {
+  border-bottom: none;
+}
+
+
+.encabezado-pagos-admin {
+  min-height: 48px;
+
+  background: #fafafd;
+
+  color: #8b8b95;
+
+  font-size: 9px;
+  font-weight: bold;
+}
+
+
+.fila-pago-admin strong {
+  color: #252530;
+
+  font-size: 12px;
+}
+
+
+.fila-pago-admin > span {
+  color: #5e5e68;
+
+  font-size: 11px;
+}
+
+
+.pago-completo-admin,
+.pago-pendiente-admin {
+  display: inline-block;
+
+  width: fit-content;
+
+  padding: 7px 10px;
+
+  border-radius: 18px;
+
+  font-weight: bold;
+}
+
+
+.pago-completo-admin {
+  background: #e9f8ef;
+
+  color: #14744f !important;
+}
+
+
+.pago-pendiente-admin {
+  background: #fff4dc;
+
+  color: #9c6800 !important;
+}
+
+
+.boton-registrar-pago,
+.boton-cancelar-pago {
+  padding: 9px 10px;
+
+  background: transparent;
+
+  border: 1px solid #e6005c;
+  border-radius: 8px;
+
+  color: #e6005c;
+
+  cursor: pointer;
+
+  font-size: 9px;
+  font-weight: bold;
+}
+
+
+.boton-registrar-pago:hover,
+.boton-cancelar-pago:hover {
+  background: #e6005c;
+
+  color: white;
+}
+
+
+/* =========================================================
+   FORMULARIO DE PAGO
+   ========================================================= */
+
+.formulario-pago-admin {
+  max-width: 650px;
+
+  margin-top: 25px;
+
+  padding: 25px;
+
+  background: white;
+
+  border-radius: 17px;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+
+.titulo-formulario-pago {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: flex-start;
+
+  margin-bottom: 20px;
+}
+
+
+.titulo-formulario-pago span {
+  color: #e6005c;
+
+  font-size: 10px;
+  font-weight: bold;
+}
+
+
+.titulo-formulario-pago h2 {
+  margin-top: 5px;
+
+  color: #252530;
+}
+
+
+.titulo-formulario-pago > button {
+  background: transparent;
+
+  border: none;
+
+  color: #e6005c;
+
+  cursor: pointer;
+
+  font-weight: bold;
+}
+
+
+.informacion-pago-admin {
+  margin-bottom: 20px;
+
+  padding: 15px;
+
+  background: #f7f8fc;
+
+  border-radius: 10px;
+}
+
+
+.formulario-pago-admin form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+
+.formulario-pago-admin select {
+  padding: 12px;
+
+  border: 1px solid #dddde5;
+  border-radius: 8px;
+}
+
+
+.aviso-pago-admin {
+  padding: 15px;
+
+  background: #fff4f8;
+
+  border-left: 4px solid #e6005c;
+  border-radius: 8px;
+}
+
+
+.boton-confirmar-pago {
+  padding: 13px;
+
+  background: #e6005c;
+
+  border: none;
+  border-radius: 9px;
+
+  color: white;
+
+  cursor: pointer;
+
+  font-weight: bold;
+}
+
+
+/* =========================================================
+   USUARIOS
+   ========================================================= */
+
+.usuarios-admin-contenido {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1.9fr) minmax(320px, 0.7fr);
+
+  gap: 25px;
+
+  align-items: start;
+}
+
+
+.lista-usuarios-admin {
+  overflow: hidden;
+
+  background: white;
+
+  border: 1px solid #ececf1;
+  border-radius: 16px;
+}
+
+
+.lista-usuarios-admin .buscador-admin {
+  padding: 20px 20px 0;
+}
+
+
+.fila-usuario-admin {
+  display: grid;
+
+  grid-template-columns:
+    1.3fr
+    1.5fr
+    1fr
+    0.9fr
+    100px
+    170px;
+
+  gap: 14px;
+
+  align-items: center;
+
+  min-height: 66px;
+
+  padding: 14px 18px;
+
+  border-bottom: 1px solid #eeeeF2;
+}
+
+
+.fila-usuario-admin:last-child {
+  border-bottom: none;
+}
+
+
+.encabezado-usuarios-admin {
+  min-height: 48px;
+
+  background: #fafafd;
+
+  color: #8b8b95;
+
+  font-size: 9px;
+  font-weight: bold;
+}
+
+
+.fila-usuario-admin strong {
+  color: #252530;
+
+  font-size: 12px;
+}
+
+
+.fila-usuario-admin > span {
+  color: #5d5d67;
+
+  font-size: 11px;
+
+  word-break: break-word;
+}
+
+
+/* =========================================================
+   PEDIDOS
+   ========================================================= */
+
+/*
+  PedidosAdminDetalle.css ya tiene sus estilos propios.
+  Aquí solo mantenemos compatible la estructura general.
+*/
+
+
+/* =========================================================
+   MODO OSCURO
+   ========================================================= */
+
+body.modo-oscuro .administrador,
+body.modo-oscuro .contenido-administrador {
+  background: #14161d;
+}
+
+
+body.modo-oscuro .menu-administrador {
+  background: #1b1e27;
+
+  border-color: #30333d;
+}
+
+
+body.modo-oscuro .navegacion-administrador button {
+  color: #eeeeF2;
+}
+
+
+body.modo-oscuro .navegacion-administrador button:hover {
+  background: #341725;
+
+  color: #ff3b82;
+}
+
+
+body.modo-oscuro .boton-tema-administrador {
+  border-color: #3a3d48;
+
+  color: white;
+}
+
+
+body.modo-oscuro .encabezado-admin h1,
+body.modo-oscuro .encabezado-panel-administrador h1 {
+  color: white;
+}
+
+
+body.modo-oscuro .tabla-productos-admin,
+body.modo-oscuro .tabla-categorias-admin,
+body.modo-oscuro .inventario-admin,
+body.modo-oscuro .pagos-admin,
+body.modo-oscuro .lista-usuarios-admin,
+body.modo-oscuro .formulario-producto-admin,
+body.modo-oscuro .formulario-pago-admin,
+body.modo-oscuro .resumen-inventario article,
+body.modo-oscuro .resumen-pagos-admin article,
+body.modo-oscuro .resumen-usuarios-admin article,
+body.modo-oscuro .tarjeta-panel-administrador {
+  background: #1b1e27;
+
+  border-color: #30333d;
+}
+
+
+body.modo-oscuro .fila-producto-admin,
+body.modo-oscuro .fila-categoria-admin,
+body.modo-oscuro .fila-inventario,
+body.modo-oscuro .fila-pago-admin,
+body.modo-oscuro .fila-usuario-admin {
+  border-color: #30333d;
+}
+
+
+body.modo-oscuro .encabezado-productos-admin,
+body.modo-oscuro .encabezado-categorias-admin,
+body.modo-oscuro .encabezado-inventario,
+body.modo-oscuro .encabezado-pagos-admin,
+body.modo-oscuro .encabezado-usuarios-admin {
+  background: #242731;
+}
+
+
+body.modo-oscuro .fila-producto-admin strong,
+body.modo-oscuro .fila-categoria-admin strong,
+body.modo-oscuro .fila-inventario strong,
+body.modo-oscuro .fila-pago-admin strong,
+body.modo-oscuro .fila-usuario-admin strong,
+body.modo-oscuro .formulario-producto-admin h2,
+body.modo-oscuro .formulario-producto-admin label,
+body.modo-oscuro .resumen-inventario article strong,
+body.modo-oscuro .resumen-pagos-admin article strong,
+body.modo-oscuro .resumen-usuarios-admin article strong {
+  color: white;
+}
+
+
+body.modo-oscuro .buscador-admin input,
+body.modo-oscuro .formulario-producto-admin input,
+body.modo-oscuro .formulario-producto-admin textarea,
+body.modo-oscuro .formulario-producto-admin select,
+body.modo-oscuro .campo-existencia {
+  background: #242731;
+
+  border-color: #3a3d48;
+
+  color: white;
+}
+
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
+
+@media (max-width: 1250px) {
+
+  .productos-admin-contenido,
+  .categorias-admin-contenido,
+  .usuarios-admin-contenido {
+    grid-template-columns: 1fr;
+  }
+
+
+  .fila-producto-admin,
+  .fila-usuario-admin {
+    overflow-x: auto;
+  }
+
+}
+
+
+@media (max-width: 1000px) {
+
+  .resumen-pagos-admin,
+  .resumen-usuarios-admin {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+
+  .fila-pago-admin,
+  .fila-inventario {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+
+  .encabezado-pagos-admin,
+  .encabezado-inventario {
+    display: none;
+  }
+
+}
+
+
+@media (max-width: 900px) {
+
+  .administrador {
+    display: block;
+  }
+
+
+  .menu-administrador {
+    position: relative;
+
+    width: 100%;
+    height: auto;
+
+    border-right: none;
+    border-bottom: 1px solid #ececf1;
+  }
+
+
+  .contenido-administrador {
+    padding: 30px 20px;
+  }
+
+
+  .navegacion-administrador {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+
+  .acciones-menu-administrador {
+    margin-top: 25px;
+  }
+
+}
+
+
+@media (max-width: 700px) {
+
+  .resumen-inventario,
+  .resumen-pagos-admin,
+  .resumen-usuarios-admin,
+  .tarjetas-panel-administrador {
+    grid-template-columns: 1fr;
+  }
+
+
+  .fila-producto-admin,
+  .fila-categoria-admin,
+  .fila-inventario,
+  .fila-pago-admin,
+  .fila-usuario-admin {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 8px;
+  }
+
+
+  .encabezado-productos-admin,
+  .encabezado-categorias-admin,
+  .encabezado-inventario,
+  .encabezado-pagos-admin,
+  .encabezado-usuarios-admin {
+    display: none;
+  }
+
+}

@@ -1,0 +1,478 @@
+/* ==================== CONFIGURACIÓN GENERAL ==================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: #f7f8fc;
+  color: #252530;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+.pagina {
+  min-height: 100vh;
+  background: #f7f8fc;
+}
+
+
+/* ==================== ENCABEZADO ==================== */
+
+.encabezado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  background: white;
+  border-bottom: 1px solid #ececf1;
+  padding: 16px 5% 22px;
+}
+
+
+/* ==================== BARRA SUPERIOR ==================== */
+
+.barra-superior-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 55px;
+}
+
+
+/* ==================== USUARIO CONECTADO ==================== */
+
+.zona-usuario-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+
+.icono-usuario {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(
+    135deg,
+    #e6005c,
+    #19bdd3
+  );
+  border-radius: 50%;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.datos-usuario-encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.datos-usuario-encabezado span {
+  color: #8b8b95;
+  font-size: 9px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.datos-usuario-encabezado strong {
+  color: #252530;
+  font-size: 13px;
+}
+
+.datos-usuario-encabezado small {
+  color: #e6005c;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.boton-cerrar-sesion-cliente {
+  margin-left: 5px;
+  background: transparent;
+  border: 1px solid #e6005c;
+  border-radius: 9px;
+  color: #e6005c;
+  cursor: pointer;
+  padding: 9px 12px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.boton-cerrar-sesion-cliente:hover {
+  background: #e6005c;
+  color: white;
+}
+
+
+/* ==================== LOGO ==================== */
+
+.logo {
+  width: 190px;
+  max-height: 110px;
+  object-fit: contain;
+}
+
+
+/* ==================== MENÚ ==================== */
+
+.menu {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 38px;
+}
+
+.menu button {
+  background: transparent;
+  border: none;
+  color: #353540;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.menu button:hover {
+  color: #e6005c;
+}
+
+
+/* ==================== BOTÓN TEMA ==================== */
+
+.boton-tema {
+  background: transparent;
+  border: 1px solid #dddde5;
+  border-radius: 20px;
+  color: #52525c;
+  cursor: pointer;
+  padding: 9px 14px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+
+/* ==================== INICIO ==================== */
+
+.inicio {
+  padding: 45px 8% 70px;
+}
+
+.bienvenida {
+  display: flex;
+  align-items: center;
+  min-height: 380px;
+  padding: 55px;
+  border-radius: 25px;
+  background: linear-gradient(
+    135deg,
+    #fff1f6 0%,
+    #f8f7fc 50%,
+    #eafcff 100%
+  );
+}
+
+.texto-bienvenida {
+  max-width: 700px;
+}
+
+.texto-bienvenida > span {
+  color: #e6005c;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.texto-bienvenida h1 {
+  max-width: 700px;
+  margin: 15px 0;
+  color: #252530;
+  font-size: 52px;
+  line-height: 1.05;
+}
+
+.texto-bienvenida p {
+  max-width: 650px;
+  margin-bottom: 28px;
+  color: #686873;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.texto-bienvenida button {
+  background: #e6005c;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  padding: 15px 24px;
+  font-weight: bold;
+}
+
+.texto-bienvenida button:hover {
+  background: #c90050;
+}
+
+
+/* ==================== CATEGORÍAS INICIO ==================== */
+
+.categorias-inicio {
+  margin-top: 55px;
+}
+
+.categorias-inicio h2 {
+  margin-bottom: 25px;
+  font-size: 30px;
+}
+
+.lista-categorias {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.categoria {
+  min-height: 130px;
+  background: white;
+  border: 1px solid #ececf1;
+  border-radius: 18px;
+  padding: 25px;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+.categoria:hover {
+  border-color: #e6005c;
+}
+
+.categoria strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #e6005c;
+  font-size: 19px;
+}
+
+.categoria p {
+  color: #686873;
+  line-height: 1.5;
+}
+
+
+/* ==================== CATÁLOGO ==================== */
+
+.catalogo {
+  padding: 60px 8% 80px;
+}
+
+.titulo-catalogo {
+  max-width: 750px;
+  margin-bottom: 40px;
+}
+
+.titulo-catalogo > span {
+  color: #e6005c;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.titulo-catalogo h1 {
+  margin: 10px 0;
+  font-size: 46px;
+}
+
+.titulo-catalogo p {
+  color: #686873;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.productos-catalogo {
+  display: grid;
+  grid-template-columns: repeat(
+    3,
+    minmax(0, 1fr)
+  );
+  gap: 28px;
+}
+
+.producto-catalogo {
+  display: flex;
+  flex-direction: column;
+  min-height: 330px;
+  background: white;
+  border: 1px solid #ececf1;
+  border-radius: 22px;
+  padding: 30px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.producto-catalogo:hover {
+  border-color: #f3b4cc;
+}
+
+.categoria-producto {
+  align-self: flex-start;
+  margin-bottom: 20px;
+  background: #fff0f5;
+  border-radius: 20px;
+  color: #e6005c;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.producto-catalogo h2 {
+  margin-bottom: 12px;
+  color: #252530;
+  font-size: 25px;
+}
+
+.descripcion-producto {
+  flex-grow: 1;
+  margin-bottom: 25px;
+  color: #686873;
+  line-height: 1.5;
+}
+
+.precio-producto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.precio-producto span {
+  color: #8b8b95;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.precio-producto strong {
+  color: #252530;
+  font-size: 29px;
+}
+
+.producto-catalogo button {
+  width: 100%;
+  margin-top: auto;
+  background: #e6005c;
+  border: none;
+  border-radius: 11px;
+  color: white;
+  cursor: pointer;
+  padding: 15px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.producto-catalogo button:hover {
+  background: #c90050;
+}
+
+.catalogo-vacio {
+  max-width: 650px;
+  background: white;
+  border-radius: 20px;
+  padding: 50px;
+  text-align: center;
+}
+
+
+/* ==================== MODO OSCURO SESIÓN ==================== */
+
+body.modo-oscuro .datos-usuario-encabezado strong {
+  color: white;
+}
+
+body.modo-oscuro .boton-cerrar-sesion-cliente {
+  background: transparent;
+  border-color: #e6005c;
+  color: #ff3b82;
+}
+
+body.modo-oscuro .boton-cerrar-sesion-cliente:hover {
+  background: #e6005c;
+  color: white;
+}
+
+
+/* ==================== RESPONSIVO ==================== */
+
+@media (max-width: 1050px) {
+
+  .productos-catalogo {
+    grid-template-columns: repeat(
+      2,
+      minmax(0, 1fr)
+    );
+  }
+
+  .lista-categorias {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+
+@media (max-width: 700px) {
+
+  .barra-superior-encabezado {
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .zona-usuario-encabezado {
+    flex-wrap: wrap;
+  }
+
+  .boton-cerrar-sesion-cliente {
+    margin-left: 0;
+  }
+
+  .encabezado {
+    padding: 15px;
+  }
+
+  .menu {
+    gap: 16px;
+  }
+
+  .menu button {
+    font-size: 11px;
+  }
+
+  .inicio,
+  .catalogo {
+    padding: 35px 5%;
+  }
+
+  .bienvenida {
+    min-height: auto;
+    padding: 35px 25px;
+  }
+
+  .texto-bienvenida h1 {
+    font-size: 38px;
+  }
+
+  .productos-catalogo,
+  .lista-categorias {
+    grid-template-columns: 1fr;
+  }
+
+}

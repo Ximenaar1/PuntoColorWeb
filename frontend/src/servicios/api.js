@@ -1,0 +1,455 @@
+const URL_API = 'http://localhost:3000/api'
+
+
+/* =========================================================
+   FUNCIÓN GENERAL PARA PETICIONES
+   ========================================================= */
+
+async function hacerPeticion(
+  ruta,
+  opciones = {}
+) {
+
+  const respuesta = await fetch(
+    `${URL_API}${ruta}`,
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        ...opciones.headers
+      },
+
+      ...opciones
+    }
+  )
+
+
+  const datos =
+    await respuesta.json()
+
+
+  if (!respuesta.ok) {
+
+    throw new Error(
+      datos.mensaje ||
+      'Ocurrió un error.'
+    )
+
+  }
+
+
+  return datos
+
+}
+
+
+/* =========================================================
+   USUARIOS Y SESIÓN
+   ========================================================= */
+
+export async function registrarUsuario(
+  usuario
+) {
+
+  return hacerPeticion(
+    '/registro',
+    {
+      method: 'POST',
+      body: JSON.stringify(usuario)
+    }
+  )
+
+}
+
+
+export async function iniciarSesion(
+  datos
+) {
+
+  return hacerPeticion(
+    '/iniciar-sesion',
+    {
+      method: 'POST',
+      body: JSON.stringify(datos)
+    }
+  )
+
+}
+
+
+export async function obtenerUsuarios() {
+
+  return hacerPeticion(
+    '/usuarios'
+  )
+
+}
+
+
+export async function obtenerRoles() {
+
+  return hacerPeticion(
+    '/roles'
+  )
+
+}
+
+
+export async function editarUsuario(
+  idUsuario,
+  datos
+) {
+
+  return hacerPeticion(
+    `/usuarios/${idUsuario}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(datos)
+    }
+  )
+
+}
+
+
+export async function cambiarEstadoUsuario(
+  idUsuario,
+  activo
+) {
+
+  return hacerPeticion(
+    `/usuarios/${idUsuario}/estado`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({
+        activo
+      })
+    }
+  )
+
+}
+
+
+/* =========================================================
+   CATEGORÍAS
+   ========================================================= */
+
+export async function obtenerCategorias() {
+
+  return hacerPeticion(
+    '/categorias'
+  )
+
+}
+
+
+export async function agregarCategoria(
+  datos
+) {
+
+  return hacerPeticion(
+    '/categorias',
+    {
+      method: 'POST',
+      body: JSON.stringify(datos)
+    }
+  )
+
+}
+
+
+export async function editarCategoria(
+  idCategoria,
+  datos
+) {
+
+  return hacerPeticion(
+    `/categorias/${idCategoria}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(datos)
+    }
+  )
+
+}
+
+
+export async function eliminarCategoria(
+  idCategoria
+) {
+
+  return hacerPeticion(
+    `/categorias/${idCategoria}`,
+    {
+      method: 'DELETE'
+    }
+  )
+
+}
+
+
+/* =========================================================
+   PRODUCTOS
+   ========================================================= */
+
+export async function obtenerProductos() {
+
+  return hacerPeticion(
+    '/productos'
+  )
+
+}
+
+
+export async function agregarProducto(
+  datos
+) {
+
+  return hacerPeticion(
+    '/productos',
+    {
+      method: 'POST',
+      body: JSON.stringify(datos)
+    }
+  )
+
+}
+
+
+export async function editarProducto(
+  idProducto,
+  datos
+) {
+
+  return hacerPeticion(
+    `/productos/${idProducto}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(datos)
+    }
+  )
+
+}
+
+
+export async function cambiarEstadoProducto(
+  idProducto,
+  activo
+) {
+
+  return hacerPeticion(
+    `/productos/${idProducto}/estado`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({
+        activo
+      })
+    }
+  )
+
+}
+
+
+/* =========================================================
+   VARIANTES
+   ========================================================= */
+
+export async function obtenerVariantes() {
+
+  return hacerPeticion(
+    '/variantes'
+  )
+
+}
+
+
+/* CREA UNA NUEVA VARIANTE */
+
+export async function agregarVariante(
+  datos
+) {
+
+  return hacerPeticion(
+    '/variantes',
+    {
+      method: 'POST',
+      body: JSON.stringify(datos)
+    }
+  )
+
+}
+
+
+/* EDITA UNA VARIANTE EXISTENTE */
+
+export async function editarVariante(
+  idVariante,
+  datos
+) {
+
+  return hacerPeticion(
+    `/variantes/${idVariante}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(datos)
+    }
+  )
+
+}
+
+
+/* MODIFICA ÚNICAMENTE EL STOCK */
+
+export async function actualizarStockVariante(
+  idVariante,
+  stock
+) {
+
+  return hacerPeticion(
+    `/variantes/${idVariante}/stock`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({
+        stock
+      })
+    }
+  )
+
+}
+
+
+/* =========================================================
+   TALLAS / MEDIDAS
+   ========================================================= */
+
+export async function obtenerTallas() {
+
+  return hacerPeticion(
+    '/tallas'
+  )
+
+}
+
+
+/* =========================================================
+   COLORES
+   ========================================================= */
+
+export async function obtenerColores() {
+
+  return hacerPeticion(
+    '/colores'
+  )
+
+}
+
+
+/* =========================================================
+   PEDIDOS
+   ========================================================= */
+
+export async function crearPedido(
+  datos
+) {
+
+  return hacerPeticion(
+    '/pedidos',
+    {
+      method: 'POST',
+      body: JSON.stringify(datos)
+    }
+  )
+
+}
+
+
+export async function obtenerPedidosUsuario(
+  idUsuario
+) {
+
+  return hacerPeticion(
+    `/pedidos/usuario/${idUsuario}`
+  )
+
+}
+
+
+export async function obtenerPedidosAdmin() {
+
+  return hacerPeticion(
+    '/pedidos'
+  )
+
+}
+
+
+/* =========================================================
+   DETALLE DEL PEDIDO
+   ========================================================= */
+
+export async function obtenerDetallePedido(
+  idPedido
+) {
+
+  return hacerPeticion(
+    `/pedidos/${idPedido}/detalle`
+  )
+
+}
+
+/* =========================================================
+   PAGOS
+   ========================================================= */
+
+export async function obtenerPagosAdmin() {
+
+  return hacerPeticion(
+    '/pagos'
+  )
+
+}
+
+
+export async function obtenerMetodosPago() {
+
+  return hacerPeticion(
+    '/metodos-pago'
+  )
+
+}
+
+
+export async function registrarPagoAdmin(
+  datos
+) {
+
+  return hacerPeticion(
+    '/pagos',
+    {
+      method: 'POST',
+
+      body:
+        JSON.stringify(
+          datos
+        )
+    }
+  )
+
+}
+
+export async function cambiarEstadoPedido(
+  idPedido,
+  estado
+) {
+
+  return hacerPeticion(
+    `/pedidos/${idPedido}/estado`,
+    {
+      method: 'PATCH',
+
+      body:
+        JSON.stringify({
+          estado: estado
+        })
+    }
+  )
+
+}

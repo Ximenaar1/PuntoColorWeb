@@ -1,0 +1,2077 @@
+/* =========================================================
+   IMPORTACIONES
+   ========================================================= */
+
+const express = require('express')
+
+const cors = require('cors')
+
+const bcrypt = require('bcryptjs')
+
+require('dotenv').config()
+
+const conexion = require('./db')
+
+
+/* =========================================================
+   RUTAS SEPARADAS
+   ========================================================= */
+
+const variantesRoutes =
+  require('./variantesRoutes')
+
+const pagosRoutes =
+  require('./pagosRoutes')
+
+const pedidosEstadoRoutes =
+  require('./pedidosEstadoRoutes')
+
+
+/* =========================================================
+   CONFIGURACIÓN
+   ========================================================= */
+
+const app = express()
+
+const PUERTO =
+  process.env.PORT || 3000
+
+
+app.use(cors())
+
+app.use(express.json())
+
+
+/* =========================================================
+   RUTAS EXTERNAS
+   ========================================================= */
+
+app.use(
+  '/api',
+  variantesRoutes
+)
+
+app.use(
+  '/api',
+  pagosRoutes
+)
+
+app.use(
+  '/api',
+  pedidosEstadoRoutes
+)
+
+
+/* =========================================================
+   RUTA PRINCIPAL
+   ========================================================= */
+
+app.get(
+  '/',
+  (req, res) => {
+
+    res.send(
+      'Backend de Punto Color funcionando correctamente.'
+    )
+
+  }
+)
+
+
+/* =========================================================
+   PRUEBA
+   ========================================================= */
+
+app.get(
+  '/api/prueba',
+  (req, res) => {
+
+    res.json({
+      mensaje:
+        'Conexión frontend-backend correcta.'
+    })
+
+  }
+)
+
+
+/* =========================================================
+   REGISTRO DE USUARIO
+   ========================================================= */
+/* =========================================================
+   REGISTRO DE USUARIO
+   ========================================================= */
+
+app.post(
+  '/api/registro',
+  async (req, res) => {
+
+    try {
+
+      console.log(
+        'Datos recibidos en registro:',
+        req.body
+      )
+
+
+      /* =====================================================
+         RECIBIR DATOS
+         ===================================================== */
+
+      const nombre =
+        String(
+          req.body.nombre || ''
+        ).trim()
+
+
+      const apellido =
+        String(
+          req.body.apellido || ''
+        ).trim()
+
+
+      const correo =
+        String(
+          req.body.correo || ''
+        )
+          .trim()
+          .toLowerCase()
+
+
+      const telefono =
+        String(
+          req.body.telefono || ''
+        ).trim()
+
+
+      /*
+        Aceptamos contrasena o password para evitar
+        incompatibilidad entre frontend y backend.
+      */
+
+      const contrasena =
+        req.body.contrasena ||
+        req.body.password ||
+        ''
+
+
+      /* =====================================================
+         VALIDAR CAMPOS
+         ===================================================== */
+
+      if (
+        !nombre ||
+        !apellido ||
+        !correo ||
+        !contrasena
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'Completa los campos obligatorios.'
+
+          })
+
+      }
+
+
+      /* =====================================================
+         VERIFICAR SI EL CORREO YA EXISTE
+         ===================================================== */
+
+      const [usuariosExistentes] =
+        await conexion.query(
+          `
+          SELECT
+            id_usuario
+
+          FROM usuario
+
+          WHERE
+            LOWER(correo) = ?
+
+          LIMIT 1
+          `,
+          [correo]
+        )
+
+
+      if (
+        usuariosExistentes.length > 0
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'Ya existe una cuenta con ese correo electrónico.'
+
+          })
+
+      }
+
+
+      /* =====================================================
+         OBTENER ROL CLIENTE
+         ===================================================== */
+
+      const [roles] =
+        await conexion.query(
+          `
+          SELECT
+            id_rol
+
+          FROM rol
+
+          WHERE
+            nombre = 'Cliente'
+
+          LIMIT 1
+          `
+        )
+
+
+      if (
+        roles.length === 0
+      ) {
+
+        return res
+          .status(500)
+          .json({
+
+            mensaje:
+              'No se encontró el rol Cliente.'
+
+          })
+
+      }
+
+
+      const idRol =
+        roles[0].id_rol
+
+
+      /* =====================================================
+         CIFRAR CONTRASEÑA
+         ===================================================== */
+
+      const contrasenaCifrada =
+        await bcrypt.hash(
+          String(contrasena),
+          10
+        )
+
+
+      /* =====================================================
+         GUARDAR USUARIO
+         ===================================================== */
+
+      const [resultado] =
+        await conexion.query(
+          `
+          INSERT INTO usuario
+          (
+            id_rol,
+            nombre,
+            apellido,
+            correo,
+            telefono,
+            contrasena,
+            activo
+          )
+
+          VALUES
+          (?, ?, ?, ?, ?, ?, 1)
+          `,
+          [
+            idRol,
+            nombre,
+            apellido,
+            correo,
+            telefono || null,
+            contrasenaCifrada
+          ]
+        )
+
+
+      /* =====================================================
+         RESPUESTA
+         ===================================================== */
+
+      return res
+        .status(201)
+        .json({
+
+          mensaje:
+            'Cuenta creada correctamente.',
+
+          id_usuario:
+            resultado.insertId
+
+        })
+
+    } catch (error) {
+
+      console.error(
+        'ERROR AL REGISTRAR USUARIO:',
+        error
+      )
+
+
+      return res
+        .status(500)
+        .json({
+
+          mensaje:
+            error.message ||
+            'No fue posible crear la cuenta.'
+
+        })
+
+    }
+
+  }
+)
+
+/* =========================================================
+   INICIAR SESIÓN
+   ========================================================= */
+
+app.post(
+  '/api/iniciar-sesion',
+  async (req, res) => {
+
+    try {
+
+      console.log(
+        'Intento de inicio de sesión:',
+        req.body
+      )
+
+
+      /* =====================================================
+         ACEPTAR password O contrasena
+         ===================================================== */
+
+      const correo =
+        String(
+          req.body.correo || ''
+        )
+          .trim()
+          .toLowerCase()
+
+
+      const contrasena =
+        req.body.contrasena ||
+        req.body.password ||
+        ''
+
+
+      if (
+        !correo ||
+        !contrasena
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'Ingresa correo y contraseña.'
+          })
+
+      }
+
+
+      /* =====================================================
+         BUSCAR USUARIO
+         ===================================================== */
+
+      const [usuarios] =
+        await conexion.query(
+          `
+          SELECT
+            u.id_usuario,
+            u.id_rol,
+            u.nombre,
+            u.apellido,
+            u.correo,
+            u.telefono,
+            u.contrasena,
+            u.activo,
+            r.nombre AS rol
+
+          FROM usuario u
+
+          INNER JOIN rol r
+            ON
+            r.id_rol = u.id_rol
+
+          WHERE
+            LOWER(u.correo) = ?
+
+          LIMIT 1
+          `,
+          [correo]
+        )
+
+
+      if (
+        usuarios.length === 0
+      ) {
+
+        console.log(
+          'Usuario no encontrado:',
+          correo
+        )
+
+
+        return res
+          .status(401)
+          .json({
+            mensaje:
+              'Correo o contraseña incorrectos.'
+          })
+
+      }
+
+
+      const usuario =
+        usuarios[0]
+
+
+      /* =====================================================
+         VALIDAR ESTADO
+         ===================================================== */
+
+      if (
+        Number(
+          usuario.activo
+        ) !== 1
+      ) {
+
+        return res
+          .status(403)
+          .json({
+            mensaje:
+              'Esta cuenta se encuentra desactivada.'
+          })
+
+      }
+
+
+      /* =====================================================
+         VALIDAR CONTRASEÑA
+         ===================================================== */
+
+      const contrasenaCorrecta =
+        await bcrypt.compare(
+          String(contrasena),
+          usuario.contrasena
+        )
+
+
+      console.log(
+        'Contraseña correcta:',
+        contrasenaCorrecta
+      )
+
+
+      if (
+        !contrasenaCorrecta
+      ) {
+
+        return res
+          .status(401)
+          .json({
+            mensaje:
+              'Correo o contraseña incorrectos.'
+          })
+
+      }
+
+
+      /* =====================================================
+         QUITAR HASH
+         ===================================================== */
+
+      delete usuario.contrasena
+
+
+      /* =====================================================
+         RESPUESTA COMPATIBLE
+         ===================================================== */
+
+      return res.json({
+
+        mensaje:
+          'Sesión iniciada correctamente.',
+
+        /* Datos directos */
+        id_usuario:
+          usuario.id_usuario,
+
+        id_rol:
+          usuario.id_rol,
+
+        nombre:
+          usuario.nombre,
+
+        apellido:
+          usuario.apellido,
+
+        correo:
+          usuario.correo,
+
+        telefono:
+          usuario.telefono,
+
+        activo:
+          usuario.activo,
+
+        rol:
+          usuario.rol,
+
+
+        /* También dentro de usuario */
+        usuario:
+          usuario
+
+      })
+
+    } catch (error) {
+
+      console.error(
+        'ERROR AL INICIAR SESIÓN:',
+        error
+      )
+
+
+      return res
+        .status(500)
+        .json({
+
+          mensaje:
+            error.message ||
+            'No fue posible iniciar sesión.'
+
+        })
+
+    }
+
+  }
+)
+/* =========================================================
+   ROLES
+   ========================================================= */
+
+app.get(
+  '/api/roles',
+  async (req, res) => {
+
+    try {
+
+      const [roles] =
+        await conexion.query(
+          `
+          SELECT
+            id_rol,
+            nombre
+
+          FROM rol
+
+          ORDER BY nombre
+          `
+        )
+
+
+      res.json(roles)
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible obtener los roles.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   USUARIOS
+   ========================================================= */
+
+app.get(
+  '/api/usuarios',
+  async (req, res) => {
+
+    try {
+
+      const [usuarios] =
+        await conexion.query(
+          `
+          SELECT
+            u.id_usuario,
+            u.id_rol,
+            u.nombre,
+            u.apellido,
+            u.correo,
+            u.telefono,
+            u.activo,
+            r.nombre AS rol
+
+          FROM usuario u
+
+          INNER JOIN rol r
+            ON
+            r.id_rol =
+            u.id_rol
+
+          ORDER BY
+            u.id_usuario DESC
+          `
+        )
+
+
+      res.json(usuarios)
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible obtener los usuarios.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   EDITAR USUARIO
+   ========================================================= */
+
+app.put(
+  '/api/usuarios/:id',
+  async (req, res) => {
+
+    try {
+
+      const idUsuario =
+        Number(req.params.id)
+
+      const {
+        id_rol,
+        nombre,
+        apellido,
+        correo,
+        telefono
+      } = req.body
+
+
+      await conexion.query(
+        `
+        UPDATE usuario
+
+        SET
+          id_rol = ?,
+          nombre = ?,
+          apellido = ?,
+          correo = ?,
+          telefono = ?
+
+        WHERE
+          id_usuario = ?
+        `,
+        [
+          id_rol,
+          nombre,
+          apellido,
+          correo,
+          telefono || null,
+          idUsuario
+        ]
+      )
+
+
+      res.json({
+
+        mensaje:
+          'Usuario actualizado correctamente.'
+
+      })
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible actualizar el usuario.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   ACTIVAR / DESACTIVAR USUARIO
+   ========================================================= */
+
+app.patch(
+  '/api/usuarios/:id/estado',
+  async (req, res) => {
+
+    try {
+
+      const idUsuario =
+        Number(req.params.id)
+
+      const {
+        activo
+      } = req.body
+
+
+      await conexion.query(
+        `
+        UPDATE usuario
+
+        SET
+          activo = ?
+
+        WHERE
+          id_usuario = ?
+        `,
+        [
+          activo ? 1 : 0,
+          idUsuario
+        ]
+      )
+
+
+      res.json({
+
+        mensaje:
+          'Estado del usuario actualizado correctamente.'
+
+      })
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible cambiar el estado del usuario.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   CATEGORÍAS
+   ========================================================= */
+
+app.get(
+  '/api/categorias',
+  async (req, res) => {
+
+    try {
+
+      const [categorias] =
+        await conexion.query(
+          `
+          SELECT
+            id_categoria,
+            nombre,
+            descripcion
+
+          FROM categoria
+
+          ORDER BY nombre
+          `
+        )
+
+
+      res.json(categorias)
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible obtener las categorías.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   CREAR CATEGORÍA
+   ========================================================= */
+
+app.post(
+  '/api/categorias',
+  async (req, res) => {
+
+    try {
+
+      const {
+        nombre,
+        descripcion
+      } = req.body
+
+
+      if (!nombre) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'El nombre es obligatorio.'
+          })
+
+      }
+
+
+      const [resultado] =
+        await conexion.query(
+          `
+          INSERT INTO categoria
+          (
+            nombre,
+            descripcion
+          )
+
+          VALUES
+          (?, ?)
+          `,
+          [
+            nombre,
+            descripcion || null
+          ]
+        )
+
+
+      res.status(201).json({
+
+        mensaje:
+          'Categoría creada correctamente.',
+
+        id_categoria:
+          resultado.insertId
+
+      })
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible crear la categoría.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   EDITAR CATEGORÍA
+   ========================================================= */
+
+app.put(
+  '/api/categorias/:id',
+  async (req, res) => {
+
+    try {
+
+      const idCategoria =
+        Number(req.params.id)
+
+      const {
+        nombre,
+        descripcion
+      } = req.body
+
+
+      await conexion.query(
+        `
+        UPDATE categoria
+
+        SET
+          nombre = ?,
+          descripcion = ?
+
+        WHERE
+          id_categoria = ?
+        `,
+        [
+          nombre,
+          descripcion || null,
+          idCategoria
+        ]
+      )
+
+
+      res.json({
+
+        mensaje:
+          'Categoría actualizada correctamente.'
+
+      })
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible actualizar la categoría.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   ELIMINAR CATEGORÍA
+   ========================================================= */
+
+app.delete(
+  '/api/categorias/:id',
+  async (req, res) => {
+
+    try {
+
+      const idCategoria =
+        Number(req.params.id)
+
+
+      const [productos] =
+        await conexion.query(
+          `
+          SELECT
+            id_producto
+
+          FROM producto
+
+          WHERE
+            id_categoria = ?
+
+          LIMIT 1
+          `,
+          [idCategoria]
+        )
+
+
+      if (
+        productos.length > 0
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'No puedes eliminar una categoría que tiene productos asociados.'
+
+          })
+
+      }
+
+
+      await conexion.query(
+        `
+        DELETE FROM categoria
+
+        WHERE
+          id_categoria = ?
+        `,
+        [idCategoria]
+      )
+
+
+      res.json({
+
+        mensaje:
+          'Categoría eliminada correctamente.'
+
+      })
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible eliminar la categoría.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   PRODUCTOS
+   ========================================================= */
+
+app.get(
+  '/api/productos',
+  async (req, res) => {
+
+    try {
+
+      const [productos] =
+        await conexion.query(
+          `
+          SELECT
+            p.id_producto,
+            p.id_categoria,
+            p.nombre,
+            p.descripcion,
+            p.precio_base,
+            p.activo,
+            c.nombre AS categoria
+
+          FROM producto p
+
+          INNER JOIN categoria c
+            ON
+            c.id_categoria =
+            p.id_categoria
+
+          ORDER BY
+            p.id_producto DESC
+          `
+        )
+
+
+      res.json(productos)
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible obtener los productos.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   CREAR PRODUCTO
+   ========================================================= */
+
+app.post(
+  '/api/productos',
+  async (req, res) => {
+
+    try {
+
+      const {
+        id_categoria,
+        nombre,
+        descripcion,
+        precio_base
+      } = req.body
+
+
+      if (
+        !id_categoria ||
+        !nombre ||
+        precio_base === undefined
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'Completa los datos del producto.'
+
+          })
+
+      }
+
+
+      const [resultado] =
+        await conexion.query(
+          `
+          INSERT INTO producto
+          (
+            id_categoria,
+            nombre,
+            descripcion,
+            precio_base,
+            activo
+          )
+
+          VALUES
+          (?, ?, ?, ?, 1)
+          `,
+          [
+            id_categoria,
+            nombre,
+            descripcion || null,
+            precio_base
+          ]
+        )
+
+
+      res.status(201).json({
+
+        mensaje:
+          'Producto agregado correctamente.',
+
+        id_producto:
+          resultado.insertId
+
+      })
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible agregar el producto.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   EDITAR PRODUCTO
+   ========================================================= */
+
+app.put(
+  '/api/productos/:id',
+  async (req, res) => {
+
+    try {
+
+      const idProducto =
+        Number(req.params.id)
+
+      const {
+        id_categoria,
+        nombre,
+        descripcion,
+        precio_base
+      } = req.body
+
+
+      await conexion.query(
+        `
+        UPDATE producto
+
+        SET
+          id_categoria = ?,
+          nombre = ?,
+          descripcion = ?,
+          precio_base = ?
+
+        WHERE
+          id_producto = ?
+        `,
+        [
+          id_categoria,
+          nombre,
+          descripcion || null,
+          precio_base,
+          idProducto
+        ]
+      )
+
+
+      res.json({
+
+        mensaje:
+          'Producto actualizado correctamente.'
+
+      })
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible actualizar el producto.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   ACTIVAR / DESACTIVAR PRODUCTO
+   ========================================================= */
+
+app.patch(
+  '/api/productos/:id/estado',
+  async (req, res) => {
+
+    try {
+
+      const idProducto =
+        Number(req.params.id)
+
+      const {
+        activo
+      } = req.body
+
+
+      await conexion.query(
+        `
+        UPDATE producto
+
+        SET
+          activo = ?
+
+        WHERE
+          id_producto = ?
+        `,
+        [
+          activo ? 1 : 0,
+          idProducto
+        ]
+      )
+
+
+      res.json({
+
+        mensaje:
+          'Estado del producto actualizado correctamente.'
+
+      })
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible cambiar el estado del producto.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   CREAR PEDIDO
+   ========================================================= */
+
+app.post(
+  '/api/pedidos',
+  async (req, res) => {
+
+    const cliente =
+      await conexion.getConnection()
+
+
+    try {
+
+      const {
+        id_usuario,
+        fecha_requerida,
+        tipo_entrega,
+        direccion_entrega,
+        observaciones,
+        detalles
+      } = req.body
+
+
+      if (
+        !id_usuario ||
+        !Array.isArray(detalles) ||
+        detalles.length === 0
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'El pedido no contiene productos.'
+
+          })
+
+      }
+
+
+      await cliente.beginTransaction()
+
+
+      /* ================= ESTADO PENDIENTE ================= */
+
+      const [estados] =
+        await cliente.query(
+          `
+          SELECT
+            id_estado
+
+          FROM estado_pedido
+
+          WHERE
+            nombre = 'Pendiente'
+
+          LIMIT 1
+          `
+        )
+
+
+      if (
+        estados.length === 0
+      ) {
+
+        throw new Error(
+          'No existe el estado Pendiente.'
+        )
+
+      }
+
+
+      const idEstado =
+        estados[0].id_estado
+
+
+      /* ================= VALIDAR VARIANTES ================= */
+
+      const detallesPreparados = []
+
+
+      for (
+        const detalle of detalles
+      ) {
+
+        const idVariante =
+          Number(
+            detalle.id_variante
+          )
+
+        const cantidad =
+          Number(
+            detalle.cantidad
+          )
+
+
+        if (
+          !idVariante ||
+          !cantidad ||
+          cantidad <= 0
+        ) {
+
+          throw new Error(
+            'Existe un producto inválido en el pedido.'
+          )
+
+        }
+
+
+        const [variantes] =
+          await cliente.query(
+            `
+            SELECT
+              pv.id_variante,
+              pv.stock,
+              pv.precio_adicional,
+              p.precio_base,
+              p.nombre
+
+            FROM producto_variante pv
+
+            INNER JOIN producto p
+              ON
+              p.id_producto =
+              pv.id_producto
+
+            WHERE
+              pv.id_variante = ?
+
+            FOR UPDATE
+            `,
+            [idVariante]
+          )
+
+
+        if (
+          variantes.length === 0
+        ) {
+
+          throw new Error(
+            'Una variante del pedido ya no existe.'
+          )
+
+        }
+
+
+        const variante =
+          variantes[0]
+
+
+        if (
+          Number(
+            variante.stock
+          ) < cantidad
+        ) {
+
+          throw new Error(
+            `No hay suficiente stock de ${variante.nombre}.`
+          )
+
+        }
+
+
+        const precioUnitario =
+          Number(
+            detalle.precio_unitario ??
+            (
+              Number(
+                variante.precio_base
+              ) +
+              Number(
+                variante.precio_adicional ||
+                0
+              )
+            )
+          )
+
+
+        detallesPreparados.push({
+
+          id_variante:
+            idVariante,
+
+          cantidad:
+            cantidad,
+
+          precio_unitario:
+            precioUnitario
+
+        })
+
+      }
+
+
+      /* ================= INSERTAR PEDIDO ================= */
+
+      const [resultadoPedido] =
+        await cliente.query(
+          `
+          INSERT INTO pedido
+          (
+            id_usuario,
+            id_estado,
+            folio,
+            fecha,
+            fecha_requerida,
+            tipo_entrega,
+            direccion_entrega,
+            observaciones
+          )
+
+          VALUES
+          (?, ?, '', NOW(), ?, ?, ?, ?)
+          `,
+          [
+            id_usuario,
+            idEstado,
+            fecha_requerida || null,
+            tipo_entrega || null,
+            direccion_entrega || null,
+            observaciones || null
+          ]
+        )
+
+
+      const idPedido =
+        resultadoPedido.insertId
+
+
+      const folio =
+        `PC-${String(
+          idPedido
+        ).padStart(
+          6,
+          '0'
+        )}`
+
+
+      await cliente.query(
+        `
+        UPDATE pedido
+
+        SET
+          folio = ?
+
+        WHERE
+          id_pedido = ?
+        `,
+        [
+          folio,
+          idPedido
+        ]
+      )
+
+
+      /* ================= DETALLES + STOCK ================= */
+
+      for (
+        const detalle of
+        detallesPreparados
+      ) {
+
+        await cliente.query(
+          `
+          INSERT INTO detalle_pedido
+          (
+            id_pedido,
+            id_variante,
+            cantidad,
+            precio_unitario
+          )
+
+          VALUES
+          (?, ?, ?, ?)
+          `,
+          [
+            idPedido,
+            detalle.id_variante,
+            detalle.cantidad,
+            detalle.precio_unitario
+          ]
+        )
+
+
+        await cliente.query(
+          `
+          UPDATE producto_variante
+
+          SET
+            stock =
+            stock - ?
+
+          WHERE
+            id_variante = ?
+          `,
+          [
+            detalle.cantidad,
+            detalle.id_variante
+          ]
+        )
+
+      }
+
+
+      await cliente.commit()
+
+
+      res.status(201).json({
+
+        mensaje:
+          'Pedido registrado correctamente.',
+
+        id_pedido:
+          idPedido,
+
+        folio:
+          folio
+
+      })
+
+    } catch (error) {
+
+      await cliente.rollback()
+
+      console.error(
+        'Error creando pedido:',
+        error
+      )
+
+
+      res.status(400).json({
+
+        mensaje:
+          error.message ||
+          'No fue posible registrar el pedido.'
+
+      })
+
+    } finally {
+
+      cliente.release()
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   PEDIDOS DE UN USUARIO
+   ========================================================= */
+
+app.get(
+  '/api/pedidos/usuario/:id',
+  async (req, res) => {
+
+    try {
+
+      const idUsuario =
+        Number(req.params.id)
+
+
+      const [pedidos] =
+        await conexion.query(
+          `
+          SELECT
+            p.id_pedido,
+            p.folio,
+            p.fecha,
+            p.fecha_requerida,
+            p.tipo_entrega,
+            p.direccion_entrega,
+            p.observaciones,
+            ep.nombre AS estado,
+
+            COALESCE(
+              SUM(
+                dp.cantidad *
+                dp.precio_unitario
+              ),
+              0
+            ) AS total
+
+          FROM pedido p
+
+          INNER JOIN estado_pedido ep
+            ON
+            ep.id_estado =
+            p.id_estado
+
+          LEFT JOIN detalle_pedido dp
+            ON
+            dp.id_pedido =
+            p.id_pedido
+
+          WHERE
+            p.id_usuario = ?
+
+          GROUP BY
+            p.id_pedido,
+            p.folio,
+            p.fecha,
+            p.fecha_requerida,
+            p.tipo_entrega,
+            p.direccion_entrega,
+            p.observaciones,
+            ep.nombre
+
+          ORDER BY
+            p.id_pedido DESC
+          `,
+          [idUsuario]
+        )
+
+
+      res.json(pedidos)
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible obtener los pedidos.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   TODOS LOS PEDIDOS PARA ADMIN
+   ========================================================= */
+
+app.get(
+  '/api/pedidos',
+  async (req, res) => {
+
+    try {
+
+      const [pedidos] =
+        await conexion.query(
+          `
+          SELECT
+            p.id_pedido,
+            p.id_usuario,
+            p.folio,
+            p.fecha,
+            p.fecha_requerida,
+            p.tipo_entrega,
+            p.direccion_entrega,
+            p.observaciones,
+
+            u.nombre,
+            u.apellido,
+            u.correo,
+            u.telefono,
+
+            ep.nombre AS estado,
+
+            COALESCE(
+              SUM(
+                dp.cantidad *
+                dp.precio_unitario
+              ),
+              0
+            ) AS total
+
+          FROM pedido p
+
+          INNER JOIN usuario u
+            ON
+            u.id_usuario =
+            p.id_usuario
+
+          INNER JOIN estado_pedido ep
+            ON
+            ep.id_estado =
+            p.id_estado
+
+          LEFT JOIN detalle_pedido dp
+            ON
+            dp.id_pedido =
+            p.id_pedido
+
+          GROUP BY
+            p.id_pedido,
+            p.id_usuario,
+            p.folio,
+            p.fecha,
+            p.fecha_requerida,
+            p.tipo_entrega,
+            p.direccion_entrega,
+            p.observaciones,
+            u.nombre,
+            u.apellido,
+            u.correo,
+            u.telefono,
+            ep.nombre
+
+          ORDER BY
+            p.id_pedido DESC
+          `
+        )
+
+
+      res.json(pedidos)
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible obtener los pedidos.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   DETALLE DE PEDIDO
+   ========================================================= */
+
+app.get(
+  '/api/pedidos/:id/detalle',
+  async (req, res) => {
+
+    try {
+
+      const idPedido =
+        Number(req.params.id)
+
+
+      /* ================= PEDIDO ================= */
+
+      const [pedidos] =
+        await conexion.query(
+          `
+          SELECT
+            p.id_pedido,
+            p.id_usuario,
+            p.folio,
+            p.fecha,
+            p.fecha_requerida,
+            p.tipo_entrega,
+            p.direccion_entrega,
+            p.observaciones,
+
+            u.nombre,
+            u.apellido,
+            u.correo,
+            u.telefono,
+
+            ep.nombre AS estado,
+
+            COALESCE(
+              SUM(
+                dp.cantidad *
+                dp.precio_unitario
+              ),
+              0
+            ) AS total
+
+          FROM pedido p
+
+          INNER JOIN usuario u
+            ON
+            u.id_usuario =
+            p.id_usuario
+
+          INNER JOIN estado_pedido ep
+            ON
+            ep.id_estado =
+            p.id_estado
+
+          LEFT JOIN detalle_pedido dp
+            ON
+            dp.id_pedido =
+            p.id_pedido
+
+          WHERE
+            p.id_pedido = ?
+
+          GROUP BY
+            p.id_pedido,
+            p.id_usuario,
+            p.folio,
+            p.fecha,
+            p.fecha_requerida,
+            p.tipo_entrega,
+            p.direccion_entrega,
+            p.observaciones,
+            u.nombre,
+            u.apellido,
+            u.correo,
+            u.telefono,
+            ep.nombre
+          `,
+          [idPedido]
+        )
+
+
+      if (
+        pedidos.length === 0
+      ) {
+
+        return res
+          .status(404)
+          .json({
+
+            mensaje:
+              'El pedido no existe.'
+
+          })
+
+      }
+
+
+      /* ================= DETALLES ================= */
+
+      const [detalles] =
+        await conexion.query(
+          `
+          SELECT
+            dp.id_detalle,
+            dp.id_variante,
+            dp.cantidad,
+            dp.precio_unitario,
+            dp.subtotal,
+
+            p.nombre AS producto,
+
+            t.nombre AS talla,
+
+            c.nombre AS color,
+
+            pv.sku
+
+          FROM detalle_pedido dp
+
+          INNER JOIN producto_variante pv
+            ON
+            pv.id_variante =
+            dp.id_variante
+
+          INNER JOIN producto p
+            ON
+            p.id_producto =
+            pv.id_producto
+
+          INNER JOIN talla t
+            ON
+            t.id_talla =
+            pv.id_talla
+
+          INNER JOIN color c
+            ON
+            c.id_color =
+            pv.id_color
+
+          WHERE
+            dp.id_pedido = ?
+          `,
+          [idPedido]
+        )
+
+
+      res.json({
+
+        pedido:
+          pedidos[0],
+
+        detalles:
+          detalles
+
+      })
+
+    } catch (error) {
+
+      console.error(error)
+
+
+      res.status(500).json({
+
+        mensaje:
+          'No fue posible obtener el detalle del pedido.'
+
+      })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   RUTA NO ENCONTRADA
+   ========================================================= */
+
+app.use(
+  (req, res) => {
+
+    res.status(404).json({
+
+      mensaje:
+        'Ruta no encontrada.'
+
+    })
+
+  }
+)
+
+
+/* =========================================================
+   INICIAR SERVIDOR
+   ========================================================= */
+
+app.listen(
+  PUERTO,
+  () => {
+
+    console.log(
+      `Servidor Punto Color ejecutándose en http://localhost:${PUERTO}`
+    )
+
+  }
+)

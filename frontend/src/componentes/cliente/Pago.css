@@ -1,0 +1,400 @@
+.pagina-pago {
+  max-width: 1250px;
+
+  margin: 0 auto;
+
+  padding: 70px 25px 90px;
+}
+
+
+.encabezado-pago {
+  margin-bottom: 40px;
+}
+
+
+.encabezado-pago > span {
+  color: #ee0060;
+
+  font-size: 12px;
+  font-weight: 800;
+}
+
+
+.encabezado-pago h1 {
+  margin: 8px 0;
+
+  color: #24242f;
+
+  font-size: 48px;
+}
+
+
+.encabezado-pago p {
+  margin: 0;
+
+  color: #595965;
+
+  font-size: 17px;
+}
+
+
+/* =========================================================
+   CONTENIDO
+   ========================================================= */
+
+.contenido-pago {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    410px;
+
+  gap: 35px;
+
+  align-items: start;
+}
+
+
+/* =========================================================
+   MÉTODOS
+   ========================================================= */
+
+.metodos-pago {
+  padding: 30px;
+
+  background: white;
+
+  border:
+    1px solid #e8e8ee;
+
+  border-radius: 18px;
+}
+
+
+.metodos-pago h2 {
+  margin:
+    0 0 22px;
+
+  color: #24242f;
+
+  font-size: 24px;
+}
+
+
+.metodo-pago {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 16px;
+
+  margin-bottom: 14px;
+
+  padding: 20px;
+
+  border:
+    1px solid #dedee6;
+
+  border-radius: 13px;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+
+.metodo-pago:hover {
+  border-color: #ee0060;
+}
+
+
+.metodo-pago.seleccionado {
+  border:
+    2px solid #ee0060;
+
+  background: #fff6fa;
+}
+
+
+.metodo-pago input {
+  width: 18px;
+  height: 18px;
+
+  accent-color: #ee0060;
+}
+
+
+.metodo-pago > div {
+  flex: 1;
+}
+
+
+.metodo-pago strong {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #24242f;
+}
+
+
+.metodo-pago p {
+  margin: 0;
+
+  color: #73737e;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   PAYPAL DESHABILITADO
+   ========================================================= */
+
+.paypal-deshabilitado {
+  opacity: 0.55;
+
+  cursor: not-allowed;
+}
+
+
+.paypal-deshabilitado > span {
+  padding: 5px 8px;
+
+  background: #eeeeF2;
+
+  border-radius: 7px;
+
+  font-size: 8px;
+  font-weight: bold;
+}
+
+
+/* =========================================================
+   AVISO
+   ========================================================= */
+
+.aviso-pago {
+  margin-top: 25px;
+
+  padding: 18px 20px;
+
+  background: #fff0f6;
+
+  border-radius: 12px;
+}
+
+
+.aviso-pago strong {
+  color: #ee0060;
+}
+
+
+.aviso-pago p {
+  margin:
+    7px 0 0;
+
+  color: #575763;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   RESUMEN
+   ========================================================= */
+
+.resumen-pago {
+  padding: 30px;
+
+  background: white;
+
+  border:
+    1px solid #e8e8ee;
+
+  border-radius: 18px;
+}
+
+
+.etiqueta-resumen-pago {
+  color: #ee0060;
+
+  font-size: 10px;
+  font-weight: 800;
+}
+
+
+.resumen-pago h2 {
+  margin:
+    6px 0 25px;
+
+  font-size: 24px;
+}
+
+
+.productos-pago {
+  margin-bottom: 20px;
+}
+
+
+.productos-pago article {
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  padding:
+    15px 0;
+
+  border-bottom:
+    1px solid #eeeeF2;
+}
+
+
+.productos-pago article > div {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+
+.productos-pago small {
+  color: #7c7c87;
+}
+
+
+.linea-resumen-pago {
+  display: flex;
+
+  justify-content: space-between;
+
+  padding:
+    8px 0;
+
+  font-size: 14px;
+}
+
+
+.total-pago {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-top: 15px;
+
+  padding:
+    20px 0;
+
+  border-top:
+    1px solid #dedee6;
+}
+
+
+.total-pago strong {
+  color: #ee0060;
+
+  font-size: 27px;
+}
+
+
+.boton-confirmar-pedido {
+  width: 100%;
+
+  margin-top: 12px;
+
+  padding: 15px;
+
+  background: #ee0060;
+
+  border: none;
+
+  border-radius: 10px;
+
+  color: white;
+
+  cursor: pointer;
+
+  font-weight: 800;
+}
+
+
+.boton-confirmar-pedido:hover {
+  background: #cf0053;
+}
+
+
+.boton-confirmar-pedido:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+}
+
+
+.boton-volver-resumen {
+  width: 100%;
+
+  margin-top: 10px;
+
+  padding: 14px;
+
+  background: white;
+
+  border:
+    1px solid #d9d9e1;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
+
+@media (max-width: 850px) {
+
+  .contenido-pago {
+    grid-template-columns: 1fr;
+  }
+
+
+  .resumen-pago {
+    order: -1;
+  }
+
+}
+
+
+@media (max-width: 550px) {
+
+  .pagina-pago {
+    padding:
+      40px 16px 70px;
+  }
+
+
+  .encabezado-pago h1 {
+    font-size: 36px;
+  }
+
+
+  .metodos-pago,
+  .resumen-pago {
+    padding: 20px;
+  }
+
+}

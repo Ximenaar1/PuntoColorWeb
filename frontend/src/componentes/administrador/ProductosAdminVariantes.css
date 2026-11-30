@@ -1,0 +1,444 @@
+/* =========================================================
+   BOTÓN VARIANTES
+   ========================================================= */
+
+.boton-variantes-admin {
+  border-color: #e6005c !important;
+  color: #e6005c !important;
+}
+
+.boton-variantes-admin:hover {
+  background: #e6005c !important;
+  color: white !important;
+}
+
+
+/* =========================================================
+   FONDO
+   ========================================================= */
+
+.fondo-variantes-admin {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+
+  z-index: 10000;
+
+  display: flex;
+
+  justify-content: center;
+  align-items: flex-start;
+
+  width: 100%;
+  height: 100vh;
+
+  padding: 35px 20px;
+
+  overflow-y: auto;
+
+  background:
+    rgba(15, 16, 22, 0.75);
+}
+
+
+/* =========================================================
+   VENTANA
+   ========================================================= */
+
+.ventana-variantes-admin {
+  width: 100%;
+  max-width: 1050px;
+
+  padding: 30px;
+
+  background: white;
+
+  border-radius: 22px;
+
+  box-shadow:
+    0 25px 70px
+    rgba(0, 0, 0, 0.30);
+}
+
+
+/* =========================================================
+   CABECERA
+   ========================================================= */
+
+.cabecera-variantes-admin {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: flex-start;
+
+  gap: 20px;
+
+  padding-bottom: 20px;
+  margin-bottom: 25px;
+
+  border-bottom:
+    1px solid #ececf1;
+}
+
+
+.cabecera-variantes-admin > div > span {
+  color: #e6005c;
+
+  font-size: 10px;
+  font-weight: bold;
+}
+
+
+.cabecera-variantes-admin h2 {
+  margin: 5px 0;
+
+  color: #252530;
+
+  font-size: 28px;
+}
+
+
+.cabecera-variantes-admin p {
+  color: #777781;
+
+  font-size: 13px;
+}
+
+
+.cabecera-variantes-admin > button {
+  width: 42px;
+  height: 42px;
+
+  background: #f3f4f7;
+
+  border: none;
+  border-radius: 50%;
+
+  color: #52525c;
+
+  cursor: pointer;
+
+  font-size: 24px;
+}
+
+
+.cabecera-variantes-admin > button:hover {
+  background: #e6005c;
+
+  color: white;
+}
+
+
+/* =========================================================
+   CONTENIDO
+   ========================================================= */
+
+.contenido-variantes-admin {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(300px, 0.8fr);
+
+  gap: 25px;
+}
+
+
+/* =========================================================
+   LISTA
+   ========================================================= */
+
+.lista-variantes-producto h3,
+.formulario-variante-admin h3 {
+  margin-bottom: 18px;
+
+  color: #252530;
+
+  font-size: 18px;
+}
+
+
+.sin-variantes-admin {
+  padding: 30px;
+
+  background: #f7f8fc;
+
+  border-radius: 12px;
+
+  color: #777781;
+
+  text-align: center;
+}
+
+
+/* =========================================================
+   TARJETA
+   ========================================================= */
+
+.tarjeta-variante-admin {
+  display: grid;
+
+  grid-template-columns:
+    1fr
+    1fr
+    80px
+    100px
+    80px;
+
+  gap: 15px;
+
+  align-items: center;
+
+  margin-bottom: 10px;
+
+  padding: 15px;
+
+  border:
+    1px solid #ececf1;
+
+  border-radius: 12px;
+}
+
+
+.tarjeta-variante-admin > div {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+
+.tarjeta-variante-admin span,
+.tarjeta-variante-admin small {
+  color: #8b8b95;
+
+  font-size: 9px;
+}
+
+
+.tarjeta-variante-admin strong {
+  color: #252530;
+
+  font-size: 12px;
+}
+
+
+.tarjeta-variante-admin button {
+  padding: 9px;
+
+  background: transparent;
+
+  border:
+    1px solid #e6005c;
+
+  border-radius: 8px;
+
+  color: #e6005c;
+
+  cursor: pointer;
+
+  font-size: 9px;
+  font-weight: bold;
+}
+
+
+.tarjeta-variante-admin button:hover {
+  background: #e6005c;
+
+  color: white;
+}
+
+
+/* =========================================================
+   FORMULARIO
+   ========================================================= */
+
+.formulario-variante-admin {
+  padding: 22px;
+
+  background: #f7f8fc;
+
+  border-radius: 15px;
+}
+
+
+.formulario-variante-admin form {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+
+.formulario-variante-admin label {
+  margin-top: 7px;
+
+  color: #252530;
+
+  font-size: 10px;
+  font-weight: bold;
+}
+
+
+.formulario-variante-admin input {
+  width: 100%;
+
+  padding: 11px 12px;
+
+  background: white;
+
+  border:
+    1px solid #dddde5;
+
+  border-radius: 8px;
+
+  outline: none;
+}
+
+
+.formulario-variante-admin input:focus {
+  border-color: #e6005c;
+}
+
+
+/* =========================================================
+   BOTONES
+   ========================================================= */
+
+.boton-guardar-variante {
+  margin-top: 15px;
+
+  padding: 13px;
+
+  background: #e6005c;
+
+  border: none;
+
+  border-radius: 9px;
+
+  color: white;
+
+  cursor: pointer;
+
+  font-size: 10px;
+  font-weight: bold;
+}
+
+
+.boton-cancelar-variante {
+  padding: 11px;
+
+  background: transparent;
+
+  border:
+    1px solid #cccdd4;
+
+  border-radius: 9px;
+
+  color: #52525c;
+
+  cursor: pointer;
+
+  font-size: 10px;
+  font-weight: bold;
+}
+
+
+/* =========================================================
+   MODO OSCURO
+   ========================================================= */
+
+body.modo-oscuro
+.ventana-variantes-admin {
+  background: #1b1e27;
+}
+
+
+body.modo-oscuro
+.cabecera-variantes-admin {
+  border-color: #30333d;
+}
+
+
+body.modo-oscuro
+.cabecera-variantes-admin h2,
+
+body.modo-oscuro
+.lista-variantes-producto h3,
+
+body.modo-oscuro
+.formulario-variante-admin h3,
+
+body.modo-oscuro
+.tarjeta-variante-admin strong,
+
+body.modo-oscuro
+.formulario-variante-admin label {
+  color: white;
+}
+
+
+body.modo-oscuro
+.formulario-variante-admin,
+
+body.modo-oscuro
+.sin-variantes-admin {
+  background: #242731;
+}
+
+
+body.modo-oscuro
+.tarjeta-variante-admin {
+  border-color: #363943;
+}
+
+
+body.modo-oscuro
+.formulario-variante-admin input {
+  background: #1b1e27;
+
+  border-color: #3a3d48;
+
+  color: white;
+}
+
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
+
+@media (max-width: 850px) {
+
+  .contenido-variantes-admin {
+    grid-template-columns: 1fr;
+  }
+
+
+  .tarjeta-variante-admin {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+}
+
+
+@media (max-width: 500px) {
+
+  .ventana-variantes-admin {
+    padding: 20px;
+  }
+
+
+  .fondo-variantes-admin {
+    padding: 15px 8px;
+  }
+
+
+  .tarjeta-variante-admin {
+    grid-template-columns: 1fr;
+  }
+
+}

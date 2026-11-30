@@ -1,0 +1,436 @@
+/* =========================================================
+   PÁGINA PERSONALIZADOS
+   ========================================================= */
+
+.personalizacion-whatsapp {
+  padding: 55px 8% 80px;
+}
+
+
+/* =========================================================
+   PRESENTACIÓN
+   ========================================================= */
+
+.presentacion-personalizados {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(380px, 0.8fr);
+
+  gap: 50px;
+
+  align-items: start;
+
+  margin-bottom: 50px;
+}
+
+
+/* =========================================================
+   TEXTO
+   ========================================================= */
+
+.texto-personalizados {
+  padding: 40px 0;
+}
+
+.texto-personalizados > span {
+  display: block;
+
+  margin-bottom: 12px;
+
+  color: #e6005c;
+
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.texto-personalizados h1 {
+  max-width: 650px;
+
+  margin-bottom: 20px;
+
+  color: #252530;
+
+  font-size: 48px;
+  line-height: 1.05;
+}
+
+.texto-personalizados > p {
+  max-width: 680px;
+
+  margin-bottom: 18px;
+
+  color: #686873;
+
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+
+/* =========================================================
+   PASOS
+   ========================================================= */
+
+.ventajas-personalizados {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 15px;
+
+  margin-top: 35px;
+}
+
+.ventajas-personalizados div {
+  background: white;
+
+  border: 1px solid #ececf1;
+  border-radius: 14px;
+
+  padding: 18px;
+}
+
+.ventajas-personalizados strong {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #e6005c;
+
+  font-size: 20px;
+}
+
+.ventajas-personalizados span {
+  color: #52525c;
+
+  font-size: 12px;
+  font-weight: bold;
+}
+
+
+/* =========================================================
+   FORMULARIO
+   ========================================================= */
+
+.formulario-personalizados {
+  background: white;
+
+  border: 1px solid #ececf1;
+  border-radius: 22px;
+
+  padding: 32px;
+
+  box-shadow:
+    0 12px 35px
+    rgba(0, 0, 0, 0.06);
+}
+
+.etiqueta-formulario-personalizados {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #e6005c;
+
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.formulario-personalizados h2 {
+  margin-bottom: 28px;
+
+  color: #252530;
+
+  font-size: 26px;
+}
+
+
+/* =========================================================
+   CAMPOS
+   ========================================================= */
+
+.campo-personalizado {
+  margin-bottom: 19px;
+}
+
+.campo-personalizado label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #252530;
+
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.campo-personalizado input,
+.campo-personalizado select,
+.campo-personalizado textarea {
+  width: 100%;
+
+  background: #f7f8fc;
+
+  border: 1px solid #dddde5;
+  border-radius: 10px;
+
+  outline: none;
+
+  padding: 13px 14px;
+
+  color: #252530;
+
+  font-size: 13px;
+}
+
+.campo-personalizado textarea {
+  min-height: 125px;
+
+  resize: vertical;
+}
+
+.campo-personalizado input:focus,
+.campo-personalizado select:focus,
+.campo-personalizado textarea:focus {
+  border-color: #e6005c;
+}
+
+
+/* =========================================================
+   AVISO
+   ========================================================= */
+
+.aviso-personalizados {
+  margin: 25px 0;
+
+  background: #fff5f8;
+
+  border-left: 4px solid #e6005c;
+  border-radius: 10px;
+
+  padding: 16px;
+}
+
+.aviso-personalizados strong {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #e6005c;
+
+  font-size: 12px;
+}
+
+.aviso-personalizados p {
+  color: #686873;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   BOTÓN WHATSAPP
+   ========================================================= */
+
+.boton-whatsapp-personalizados {
+  width: 100%;
+
+  background: #25d366;
+
+  border: none;
+  border-radius: 11px;
+
+  color: white;
+
+  cursor: pointer;
+
+  padding: 15px;
+
+  font-size: 12px;
+  font-weight: bold;
+
+  transition: 0.2s;
+}
+
+.boton-whatsapp-personalizados:hover {
+  background: #1ebc59;
+
+  transform: translateY(-1px);
+}
+
+.nota-whatsapp {
+  display: block;
+
+  margin-top: 10px;
+
+  color: #8b8b95;
+
+  text-align: center;
+
+  font-size: 10px;
+}
+
+
+/* =========================================================
+   INFORMACIÓN INFERIOR
+   ========================================================= */
+
+.informacion-personalizados {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 20px;
+}
+
+.informacion-personalizados article {
+  background: white;
+
+  border: 1px solid #ececf1;
+  border-radius: 16px;
+
+  padding: 25px;
+
+  box-shadow:
+    0 6px 20px
+    rgba(0, 0, 0, 0.035);
+}
+
+.informacion-personalizados article > span {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #e6005c;
+
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.informacion-personalizados h3 {
+  margin-bottom: 10px;
+
+  color: #252530;
+
+  font-size: 18px;
+}
+
+.informacion-personalizados p {
+  color: #686873;
+
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+
+/* =========================================================
+   MODO OSCURO
+   ========================================================= */
+
+body.modo-oscuro
+.texto-personalizados h1,
+
+body.modo-oscuro
+.formulario-personalizados h2,
+
+body.modo-oscuro
+.campo-personalizado label,
+
+body.modo-oscuro
+.informacion-personalizados h3 {
+  color: white;
+}
+
+
+body.modo-oscuro
+.formulario-personalizados,
+
+body.modo-oscuro
+.ventajas-personalizados div,
+
+body.modo-oscuro
+.informacion-personalizados article {
+  background: #1b1e27;
+
+  border-color: #30333d;
+}
+
+
+body.modo-oscuro
+.campo-personalizado input,
+
+body.modo-oscuro
+.campo-personalizado select,
+
+body.modo-oscuro
+.campo-personalizado textarea {
+  background: #242731;
+
+  border-color: #3a3d48;
+
+  color: white;
+}
+
+
+body.modo-oscuro
+.aviso-personalizados {
+  background: #301823;
+}
+
+
+body.modo-oscuro
+.texto-personalizados > p,
+
+body.modo-oscuro
+.informacion-personalizados p,
+
+body.modo-oscuro
+.ventajas-personalizados span,
+
+body.modo-oscuro
+.aviso-personalizados p {
+  color: #c3c4cb;
+}
+
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
+
+@media (max-width: 1000px) {
+
+  .presentacion-personalizados {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+@media (max-width: 700px) {
+
+  .personalizacion-whatsapp {
+    padding: 35px 5% 60px;
+  }
+
+
+  .texto-personalizados h1 {
+    font-size: 38px;
+  }
+
+
+  .ventajas-personalizados,
+  .informacion-personalizados {
+    grid-template-columns: 1fr;
+  }
+
+
+  .formulario-personalizados {
+    padding: 24px;
+  }
+
+}

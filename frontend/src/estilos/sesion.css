@@ -1,0 +1,107 @@
+/* Crea el fondo de las pantallas de sesión. */
+.zona-sesion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 620px;
+  padding: 60px 20px;
+  background: linear-gradient(135deg, #fff4f8, #effcff);
+}
+
+/* Crea la tarjeta principal del formulario. */
+.tarjeta-sesion {
+  width: 100%;
+  max-width: 470px;
+  background: white;
+  border-radius: 20px;
+  padding: 40px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+}
+
+/* Da estilo a la etiqueta pequeña superior. */
+.etiqueta-sesion {
+  display: inline-block;
+  margin-bottom: 15px;
+  color: #e6005c;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* Configura el título principal. */
+.tarjeta-sesion h1 {
+  margin-bottom: 12px;
+  font-size: 36px;
+}
+
+/* Configura la descripción. */
+.tarjeta-sesion > p {
+  margin-bottom: 30px;
+  color: #686873;
+  line-height: 1.5;
+}
+
+/* Organiza el formulario verticalmente. */
+.tarjeta-sesion form {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Da estilo a las etiquetas de los campos. */
+.tarjeta-sesion label {
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+/* Da estilo a los campos de texto. */
+.tarjeta-sesion input {
+  width: 100%;
+  margin-bottom: 20px;
+  border: 1px solid #dddde5;
+  border-radius: 10px;
+  padding: 14px;
+  outline: none;
+}
+
+/* Cambia el borde cuando se selecciona un campo. */
+.tarjeta-sesion input:focus {
+  border-color: #e6005c;
+}
+
+/* Crea el botón principal del formulario. */
+.boton-sesion {
+  background: #e6005c;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  padding: 15px;
+  font-weight: bold;
+}
+
+/* Cambia el botón principal al pasar el mouse. */
+.boton-sesion:hover {
+  background: #c90050;
+}
+
+/* Organiza el texto y botón inferior. */
+.registro-sesion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 25px;
+}
+
+/* Da estilo al botón de registro o inicio de sesión. */
+.registro-sesion button {
+  background: none;
+  border: none;
+  color: #e6005c;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* Cambia ligeramente el botón inferior al pasar el mouse. */
+.registro-sesion button:hover {
+  text-decoration: underline;
+}
