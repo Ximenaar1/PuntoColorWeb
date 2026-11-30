@@ -41,6 +41,8 @@ Proyecto de equipo de la materia **Ingeniería de Software** del Instituto Tecno
 
 El backend corre en `http://localhost:3000/api` y el frontend en `http://localhost:5173`.
 
+> La dirección del backend está escrita en `frontend/src/servicios/api.js`. Si cambias el puerto del backend, cámbiala también ahí.
+
 ## Estructura del repositorio
 
 ```
@@ -55,7 +57,8 @@ PuntoColorWeb/
 │  ├─ pagosRoutes.js              Pagos
 │  ├─ pedidosEstadoRoutes.js      Cambio de estado de los pedidos
 │  ├─ db.js                       Conexión a MySQL
-│  └─ crearAdmin.js               Crea el usuario administrador
+│  ├─ crearAdmin.js               Crea el usuario administrador
+│  └─ .env.example                Plantilla de configuración (sin contraseñas)
 └─ frontend/
    └─ src/
       ├─ App.jsx                  Navegación de la aplicación
@@ -68,7 +71,7 @@ PuntoColorWeb/
 ## Cómo instalarlo
 
 ### Requisitos
-- Node.js (versión LTS) y npm
+- Node.js 18 o superior (se recomienda la versión LTS) y npm
 - MySQL 8.0.16 o superior (por las restricciones `CHECK`)
 - MySQL Workbench (opcional, para ejecutar los scripts)
 - Git
@@ -86,7 +89,16 @@ Elige **una** de las dos opciones:
 - **Base que ya tenías de antes:** ejecuta **una sola vez** `base-datos/migraciones/001_pedido_entrega.sql`. Para comprobarlo: `SHOW COLUMNS FROM pedido;` debe mostrar 9 columnas, entre ellas `tipo_entrega` y `direccion_entrega`.
 
 ### 3. Configurar el backend
-Crea el archivo `backend/.env` con tus propios datos (cada persona usa la contraseña de su MySQL local):
+Copia la plantilla y crea tu propio `.env`:
+
+```
+cd backend
+copy .env.example .env
+```
+
+(En Mac o Linux usa `cp .env.example .env`.)
+
+Abre `backend/.env` y en `DB_PASSWORD` pon la contraseña de **tu** MySQL local. Cada persona usa la suya.
 
 ```
 DB_HOST=localhost
@@ -97,20 +109,20 @@ DB_PORT=3306
 PORT=3000
 ```
 
-> El archivo `.env` está en `.gitignore`. **Nunca lo subas al repositorio.**
+> El archivo `.env` está en `.gitignore`. **Nunca lo subas al repositorio.** La contraseña de MySQL no es la misma que la contraseña para entrar a la página.
 
 ### 4. Instalar y arrancar el backend
+Desde la carpeta `backend`:
 ```
-cd backend
 npm install
 node crearAdmin.js
 npm start
 ```
-- `node crearAdmin.js` se corre **una sola vez**. Crea el usuario administrador en tu base e imprime en la terminal el correo y la contraseña temporal.
+- `node crearAdmin.js` se corre **una sola vez** y **dentro de la carpeta `backend`**. Crea el usuario administrador en tu base e imprime en la terminal el correo y la contraseña temporal. No la compartas en capturas ni en el chat del equipo.
 - Con `npm start` debe aparecer: `Servidor Punto Color ejecutándose en http://localhost:3000`.
 
 ### 5. Instalar y arrancar el frontend
-En otra terminal:
+En otra terminal, desde la carpeta raíz del proyecto:
 ```
 cd frontend
 npm install
@@ -119,6 +131,14 @@ npm run dev
 Abre `http://localhost:5173` en el navegador.
 
 > Los usuarios de prueba del archivo `.sql` no pueden iniciar sesión (sus contraseñas no están cifradas con bcrypt). Para probar como administrador usa el que crea `crearAdmin.js`, y para probar como cliente crea una cuenta desde **Registrarme**.
+
+### Problemas comunes
+| Mensaje | Causa | Solución |
+|---|---|---|
+| `Access denied for user 'root'@'localhost'` | La contraseña de `backend/.env` no coincide con la de tu MySQL | Corrige `DB_PASSWORD` y reinicia el backend |
+| `Failed to fetch` en la página | El backend no está corriendo | `npm start` dentro de `backend` |
+| `Cannot find module` al correr `crearAdmin.js` | Se corrió desde otra carpeta | Entra a `backend` y vuelve a correrlo |
+| «Correo o contraseña incorrectos» con el admin | Todavía no se crea el admin en tu base | `node crearAdmin.js` dentro de `backend` |
 
 ## Estado del proyecto
 
@@ -131,7 +151,7 @@ Abre `http://localhost:5173` en el navegador.
 **En proceso**
 - Personalizados y opciones por tipo de producto.
 - Validación completa de teléfono y código postal.
-- Carrito con precios y productos vigentes.
+- Que el carrito muestre siempre precios y productos actualizados (al generar el pedido el servidor ya usa el precio real).
 - Fecha requerida y costo de envío (hoy se muestra "Por calcular").
 - Sesiones, roles (el rol Empleado aún no se reconoce en el frontend) y filtros del catálogo.
 
@@ -153,4 +173,11 @@ Abre `http://localhost:5173` en el navegador.
 
 ## Equipo
 
-Completar con los nombres de las integrantes del equipo.
+- Jaidy Ximena Álvarez Rocha
+- Michelle Saraí Martínez Ceballos
+- Jaidy Ximena Álvarez Rocha
+- Ángel Mauro García Nuñez
+
+**Materia:** Ingeniería de Software
+**Docente:** Dra. Ramona Evelia Chávez
+**Institución:** Instituto Tecnológico de Colima
