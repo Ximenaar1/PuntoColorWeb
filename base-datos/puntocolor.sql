@@ -231,14 +231,17 @@ CREATE TABLE `pedido` (
   `folio` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
   `fecha` datetime DEFAULT CURRENT_TIMESTAMP,
   `fecha_requerida` date DEFAULT NULL,
+  `tipo_entrega` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'recoger',
+  `direccion_entrega` text COLLATE utf8mb4_unicode_ci,
   `observaciones` text COLLATE utf8mb4_unicode_ci,
   PRIMARY KEY (`id_pedido`),
   UNIQUE KEY `folio` (`folio`),
   KEY `fk_pedido_usuario` (`id_usuario`),
   KEY `fk_pedido_estado` (`id_estado`),
   CONSTRAINT `fk_pedido_estado` FOREIGN KEY (`id_estado`) REFERENCES `estado_pedido` (`id_estado`),
-  CONSTRAINT `fk_pedido_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  CONSTRAINT `fk_pedido_usuario` FOREIGN KEY (`id_usuario`) REFERENCES `usuario` (`id_usuario`),
+  CONSTRAINT `chk_pedido_tipo_entrega` CHECK ((`tipo_entrega` in (_utf8mb4'recoger',_utf8mb4'envio')))
+)ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -247,7 +250,7 @@ CREATE TABLE `pedido` (
 
 LOCK TABLES `pedido` WRITE;
 /*!40000 ALTER TABLE `pedido` DISABLE KEYS */;
-INSERT INTO `pedido` VALUES (1,3,1,'PED-001','2026-10-20 10:30:00','2026-10-25','12 playeras para negocio'),(2,4,2,'PED-002','2026-10-21 12:00:00','2026-10-28','6 sudaderas personalizadas'),(3,5,3,'PED-003','2026-10-22 09:15:00','2026-10-26','10 gorras con logotipo'),(4,3,2,'PED-004','2026-10-23 11:00:00','2026-10-30','8 playeras peso medio'),(5,4,1,'PED-005','2026-10-24 14:00:00','2026-11-02','4 hoodies personalizadas');
+INSERT INTO `pedido` VALUES (1,3,1,'PED-001','2026-10-20 10:30:00','2026-10-25','recoger',NULL,'12 playeras para negocio'),(2,4,2,'PED-002','2026-10-21 12:00:00','2026-10-28','recoger',NULL,'6 sudaderas personalizadas'),(3,5,3,'PED-003','2026-10-22 09:15:00','2026-10-26','recoger',NULL,'10 gorras con logotipo'),(4,3,2,'PED-004','2026-10-23 11:00:00','2026-10-30','recoger',NULL,'8 playeras peso medio'),(5,4,1,'PED-005','2026-10-24 14:00:00','2026-11-02','recoger',NULL,'4 hoodies personalizadas');
 /*!40000 ALTER TABLE `pedido` ENABLE KEYS */;
 UNLOCK TABLES;
 
