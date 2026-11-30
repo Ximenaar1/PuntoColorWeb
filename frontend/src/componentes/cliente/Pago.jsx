@@ -122,11 +122,17 @@ function Pago({
      DIRECCIÓN
      ========================================================= */
 
+  /*
+    Entrega.jsx guarda los datos con estos nombres:
+    tipo, nombre, telefono, direccion (calle y número),
+    colonia, ciudad, estado, codigoPostal, referencias.
+  */
+
   function obtenerDireccion() {
 
     if (
       !datosEntrega ||
-      datosEntrega.tipoEntrega !==
+      datosEntrega.tipo !==
         'envio'
     ) {
 
@@ -137,9 +143,7 @@ function Pago({
 
     const partes = [
 
-      datosEntrega.calle,
-
-      datosEntrega.numero,
+      datosEntrega.direccion,
 
       datosEntrega.colonia,
 
@@ -147,16 +151,48 @@ function Pago({
 
       datosEntrega.estado,
 
-      datosEntrega.codigoPostal,
+      datosEntrega.codigoPostal
+        ? `C.P. ${datosEntrega.codigoPostal}`
+        : '',
 
       'México'
 
     ]
 
 
-    return partes
-      .filter(Boolean)
-      .join(', ')
+    let direccionCompleta =
+      partes
+        .filter(Boolean)
+        .join(', ')
+
+
+    /* Quién recibe y cómo localizarlo */
+
+    if (datosEntrega.nombre) {
+
+      direccionCompleta +=
+        `. Recibe: ${datosEntrega.nombre}`
+
+    }
+
+
+    if (datosEntrega.telefono) {
+
+      direccionCompleta +=
+        ` (Tel. ${datosEntrega.telefono})`
+
+    }
+
+
+    if (datosEntrega.referencias) {
+
+      direccionCompleta +=
+        `. Referencias: ${datosEntrega.referencias}`
+
+    }
+
+
+    return direccionCompleta
 
   }
 
@@ -263,9 +299,13 @@ function Pago({
 
       /* ==================== ENTREGA ==================== */
 
+      /*
+        Entrega.jsx guarda el tipo en
+        datosEntrega.tipo ('recoger' o 'envio').
+      */
+
       const tipoEntrega =
-        datosEntrega?.tipoEntrega ||
-        datosEntrega?.tipo_entrega ||
+        datosEntrega?.tipo ||
         'recoger'
 
 
@@ -669,7 +709,7 @@ function Pago({
 
               <strong>
                 {datosEntrega
-                  ?.tipoEntrega ===
+                  ?.tipo ===
                 'envio'
                   ? 'Por calcular'
                   : '$0.00'}

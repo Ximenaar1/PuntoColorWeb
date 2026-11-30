@@ -1376,6 +1376,65 @@ app.post(
       }
 
 
+      /* ================= VALIDAR ENTREGA ================= */
+
+      const tipoEntrega =
+        String(
+          tipo_entrega || ''
+        )
+          .trim()
+          .toLowerCase()
+
+
+      if (
+        ![
+          'recoger',
+          'envio'
+        ].includes(tipoEntrega)
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'Selecciona un tipo de entrega válido (recoger en local o envío nacional).'
+
+          })
+
+      }
+
+
+      /*
+        Si se recoge en el local no se guarda dirección.
+        Si es envío, la dirección es obligatoria.
+      */
+
+      const direccionEntrega =
+        tipoEntrega === 'envio'
+          ? String(
+              direccion_entrega || ''
+            ).trim()
+          : null
+
+
+      if (
+        tipoEntrega === 'envio' &&
+        !direccionEntrega
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'Para un envío nacional debes indicar la dirección de entrega.'
+
+          })
+
+      }
+
+
       await cliente.beginTransaction()
 
 
@@ -1554,8 +1613,8 @@ app.post(
             id_usuario,
             idEstado,
             fecha_requerida || null,
-            tipo_entrega || null,
-            direccion_entrega || null,
+            tipoEntrega,
+            direccionEntrega,
             observaciones || null
           ]
         )
