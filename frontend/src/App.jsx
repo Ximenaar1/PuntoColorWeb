@@ -4,42 +4,27 @@ import {
 } from 'react'
 
 import Inicio from './componentes/cliente/Inicio.jsx'
-
 import Catalogo from './componentes/cliente/Catalogo.jsx'
-
 import DetalleProducto from './componentes/cliente/DetalleProducto.jsx'
-
 import Personalizacion from './componentes/cliente/Personalizacion.jsx'
-
 import Carrito from './componentes/cliente/Carrito.jsx'
-
 import Entrega from './componentes/cliente/Entrega.jsx'
-
 import ResumenCompra from './componentes/cliente/ResumenCompra.jsx'
-
 import MisPedidos from './componentes/cliente/MisPedidos.jsx'
-
 import InicioSesion from './componentes/sesion/InicioSesion.jsx'
-
 import Registro from './componentes/sesion/Registro.jsx'
-
 import PanelAdministrador from './componentes/administrador/PanelAdministrador.jsx'
-
 import ProductosAdmin from './componentes/administrador/ProductosAdmin.jsx'
-
 import CategoriasAdmin from './componentes/administrador/CategoriasAdmin.jsx'
-
 import InventarioAdmin from './componentes/administrador/InventarioAdmin.jsx'
-
 import PedidosAdmin from './componentes/administrador/PedidosAdmin.jsx'
-
 import PagosAdmin from './componentes/administrador/PagosAdmin.jsx'
-
 import Pago from './componentes/cliente/Pago.jsx'
-
 import UsuariosAdmin from './componentes/administrador/UsuariosAdmin.jsx'
-
 import pedidosIniciales from './datos/pedidos.js'
+// Pantallas para clientes sin cuenta
+import PedidoInvitado from './componentes/cliente/PedidoInvitado.jsx'
+import SeguimientoInvitado from './componentes/cliente/SeguimientoInvitado.jsx'
 
 import {
   obtenerCategorias,
@@ -428,6 +413,20 @@ function App() {
           cambiarVentana={cambiarVentana}
           datosEntrega={datosEntrega}
           cargarVariantes={cargarVariantes}
+        />
+      )}
+
+      {/* Pedido sin iniciar sesión */}
+      {ventana === 'pedidoInvitado' && (
+        <PedidoInvitado
+          cambiarVentana={cambiarVentana}
+        />
+      )}
+
+      {/* Consulta de pedidos invitados */}
+      {ventana === 'seguimientoInvitado' && (
+        <SeguimientoInvitado
+          cambiarVentana={cambiarVentana}
         />
       )}
 

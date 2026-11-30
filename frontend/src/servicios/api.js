@@ -10,15 +10,17 @@ async function hacerPeticion(
   opciones = {}
 ) {
 
+  const esArchivo = opciones.body instanceof FormData
+
   const respuesta = await fetch(
     `${URL_API}${ruta}`,
     {
       headers: {
-        'Content-Type': 'application/json',
+        ...(!esArchivo && {
+          'Content-Type': 'application/json'
+        }),
         ...opciones.headers
       },
-
-      ...opciones
     }
   )
 
@@ -452,4 +454,25 @@ export async function cambiarEstadoPedido(
     }
   )
 
+}
+
+// ==========================================
+// PEDIDOS INVITADOS
+// ==========================================
+
+// Registrar pedido sin cuenta
+export function crearPedidoInvitado(datos) {
+  return hacerPeticion('/invitados/pedidos', {
+    method: 'POST',
+    body: datos,
+    headers: {}
+  })
+}
+
+// Consultar pedido mediante código
+export function consultarPedidoInvitado(codigo) {
+  return hacerPeticion('/invitados/seguimiento', {
+    method: 'POST',
+    body: JSON.stringify({ codigo })
+  })
 }

@@ -12,6 +12,12 @@ require('dotenv').config()
 
 const conexion = require('./db')
 
+// ==========================================
+// PEDIDOS DE CLIENTES INVITADOS
+// ==========================================
+const pedidosInvitadosRoutes =
+  require('./PedidosInvitadosRoutes')
+
 
 /* =========================================================
    RUTAS SEPARADAS
@@ -40,6 +46,9 @@ const PUERTO =
 app.use(cors())
 
 app.use(express.json())
+
+// API para compras y seguimiento de invitados
+app.use('/api', pedidosInvitadosRoutes)
 
 
 /* =========================================================
