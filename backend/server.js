@@ -2,7 +2,7 @@
    IMPORTACIONES
    ========================================================= */
 
-const express = require('express')
+const express = require('express') //importa la libreria
 
 const cors = require('cors')
 
@@ -36,7 +36,7 @@ const pedidosEstadoRoutes =
    CONFIGURACIÓN
    ========================================================= */
 
-const app = express()
+const app = express() // crea la app del servidor
 
 const PUERTO =
   process.env.PORT || 3000
