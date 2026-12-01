@@ -173,7 +173,6 @@ Abre `http://localhost:5173` en el navegador.
 
 ## Equipo
 
-- Jaidy Ximena Álvarez Rocha
 - Michelle Saraí Martínez Ceballos
 - Jaidy Ximena Álvarez Rocha
 - Ángel Mauro García Nuñez

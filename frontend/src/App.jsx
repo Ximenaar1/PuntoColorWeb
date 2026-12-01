@@ -206,6 +206,18 @@ function App() {
   }, [])
 
 
+  useEffect(() => {
+  if (
+    usuarioActivo &&
+    (
+      ventana === 'pedidoInvitado' ||
+      ventana === 'seguimientoInvitado'
+    )
+  ) {
+    cambiarVentana('inicio')
+  }
+}, [usuarioActivo, ventana])
+
   function cerrarSesionAdministrador() {
 
     cerrarSesion()
@@ -434,11 +446,13 @@ function App() {
         />
       )}
 
-      {/* Pedidos de clientes invitados */}
-      {ventana === 'pedidoInvitado' && (
-        <PedidoInvitado cambiarVentana={cambiarVentana} />
+      {/* Pedidos exclusivos para clientes invitados */}
+
+        {ventana === 'pedidoInvitado' && !usuarioActivo && (
+          <PedidoInvitado cambiarVentana={cambiarVentana} />
       )}
-      {ventana === 'seguimientoInvitado' && (
+
+      {ventana === 'seguimientoInvitado' && !usuarioActivo && (
         <SeguimientoInvitado cambiarVentana={cambiarVentana} />
       )}
 

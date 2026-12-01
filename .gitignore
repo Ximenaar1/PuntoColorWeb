@@ -3,3 +3,9 @@ node_modules
 
 node_modules
 .env
+
+# Archivos privados de clientes
+backend/archivos_privados/
+
+# Variables de entorno privadas
+backend/.env
