@@ -13,3 +13,10 @@ SHOW COLUMNS FROM pedido LIKE 'id_usuario';
 
 SHOW TABLES LIKE 'invitado';
 SHOW TABLES LIKE 'diseno_pedido';
+
+SHOW COLUMNS FROM usuario
+SELECT
+u.id_usuario,
+u.nombre,
+u.contrasena
+FROM usuario u
