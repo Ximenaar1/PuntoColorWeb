@@ -25,7 +25,7 @@ function Inicio({ cambiarVentana }) { // Crea la pantalla principal de Punto Col
             </h1>
 
             <p>
-              Playeras, uniformes, termos, vasos y productos personalizados
+              Playeras, sudaderas, gorras y productos textiles personalizados
               para negocios, equipos y eventos.
             </p>
 
@@ -56,6 +56,7 @@ function Inicio({ cambiarVentana }) { // Crea la pantalla principal de Punto Col
               onClick={() => cambiarVentana('catalogo')}
             >
 
+              <img className="pc-foto-inicio" src={`${import.meta.env.BASE_URL}imagenes/productos/playera-peso-completo.jpg`} alt="" loading="lazy" />
               <strong>
                 PLAYERAS
               </strong>
@@ -71,12 +72,13 @@ function Inicio({ cambiarVentana }) { // Crea la pantalla principal de Punto Col
               onClick={() => cambiarVentana('catalogo')}
             >
 
+              <img className="pc-foto-inicio" src={`${import.meta.env.BASE_URL}imagenes/productos/sudadera.jpg`} alt="" loading="lazy" />
               <strong>
-                UNIFORMES
+                SUDADERAS
               </strong>
 
               <p>
-                Opciones profesionales para empresas y equipos de trabajo.
+                Sudaderas de cuello redondo para empresas y equipos de trabajo.
               </p>
 
             </article>
@@ -86,12 +88,13 @@ function Inicio({ cambiarVentana }) { // Crea la pantalla principal de Punto Col
               onClick={() => cambiarVentana('catalogo')}
             >
 
+              <img className="pc-foto-inicio" src={`${import.meta.env.BASE_URL}imagenes/productos/hoodie.jpg`} alt="" loading="lazy" />
               <strong>
-                TERMOS
+                HOODIES
               </strong>
 
               <p>
-                Termos personalizados con nombres, logos y diseños.
+                Sudaderas con capucha para personalizar.
               </p>
 
             </article>
@@ -101,12 +104,13 @@ function Inicio({ cambiarVentana }) { // Crea la pantalla principal de Punto Col
               onClick={() => cambiarVentana('catalogo')}
             >
 
+              <img className="pc-foto-inicio" src={`${import.meta.env.BASE_URL}imagenes/productos/gorra.jpg`} alt="" loading="lazy" />
               <strong>
-                VASOS
+                GORRAS
               </strong>
 
               <p>
-                Vasos personalizados para eventos, negocios y regalos.
+                Gorras personalizadas para eventos y negocios.
               </p>
 
             </article>

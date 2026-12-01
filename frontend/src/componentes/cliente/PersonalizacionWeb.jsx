@@ -23,6 +23,13 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
     return () => { vivo = false }
   }, [])
 
+  const totalEstimado = items.reduce((total, item) => {
+    const v = variantes.find(v => Number(v.id_variante) === Number(item.id_variante))
+    const cantidad = Number(item.cantidad)
+    return total + (v && Number.isSafeInteger(cantidad) && cantidad > 0
+      ? cantidad * (Number(v.precio_base) + Number(v.precio_adicional || 0)) : 0)
+  }, 0)
+
   function cambiar(clave, campo, valor) {
     setItems(lista => lista.map(i => i.clave === clave ? { ...i, [campo]: valor } : i))
   }
@@ -34,6 +41,19 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
     if (!usuarioActivo) return setError('Inicia sesión para solicitar productos personalizados desde la web.')
     if (items.some(i => !i.id_variante || !Number.isInteger(Number(i.cantidad)) || Number(i.cantidad) <= 0)) {
       return setError('Selecciona una variante y una cantidad válida en cada producto.')
+    }
+    const cantidades = new Map()
+    for (const item of items) {
+      const id = Number(item.id_variante)
+      const v = variantes.find(v => Number(v.id_variante) === id)
+      const acumulado = (cantidades.get(id) || 0) + Number(item.cantidad)
+      if (!v || acumulado > Number(v.stock)) return setError('La cantidad solicitada supera el stock disponible.')
+      cantidades.set(id, acumulado)
+      for (const archivo of [item.frente, item.espalda]) {
+        if (archivo && (archivo.size > 3 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(archivo.type))) {
+          return setError('Utiliza imágenes PNG, JPG o WEBP de máximo 3 MB.')
+        }
+      }
     }
     setCargando(true)
     try {
@@ -89,14 +109,14 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
         {!usuarioActivo ? (
           <>
             <p>Para utilizar este formulario debes iniciar sesión con tu cuenta.</p>
-            <button type="button" onClick={() => cambiarVentana('iniciarSesion')}>Iniciar sesión</button>
+            <button type="button" onClick={() => cambiarVentana('inicioSesion')}>Iniciar sesión</button>
           </>
         ) : final ? (
           <>
             <h2>Pedido registrado</h2>
             <p>Folio: <strong>{final.folio}</strong></p>
             <p>Total: <strong>${Number(final.total).toFixed(2)}</strong></p>
-            <p>Estado: {final.estado}. El pago se realizará al recoger en el local.</p>
+            <p>Estado: {final.estado}. Confirma tu pago en el local antes de iniciar la producción.</p>
             {final.pendientes.length > 0 && (
               <div role="alert" className="invitado-error">
                 <p>El pedido quedó registrado, pero algunas imágenes no pudieron guardarse:</p>
@@ -112,11 +132,11 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
             {items.map((item, indice) => (
               <fieldset className="invitado-item" key={item.clave}>
                 <legend>Producto {indice + 1}</legend>
-                <label>Modelo, talla y color
+                <label>Producto, público, corte, talla y color
                   <select required value={item.id_variante} onChange={e => cambiar(item.clave, 'id_variante', e.target.value)}>
                     <option value="">Selecciona un producto</option>
                     {variantes.map(v => <option key={v.id_variante} value={v.id_variante}>
-                      {v.producto} — {v.talla} — {v.color} — ${Number(v.precio_base) + Number(v.precio_adicional || 0)} (stock: {v.stock})
+                      {v.producto} / {v.publico || 'Adulto'} / {v.corte || 'Unisex'} — {v.talla} — {v.color} — ${Number(v.precio_base) + Number(v.precio_adicional || 0)} (stock: {v.stock})
                     </option>)}
                   </select>
                 </label>
@@ -136,13 +156,30 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
               </fieldset>
             ))}
             <button type="button" onClick={() => setItems(lista => [...lista, nuevo()])}>+ Agregar otro producto</button>
-            <label>Método de pago al recoger
+            <label>Método de pago presencial
               <select value={metodo} onChange={e => setMetodo(e.target.value)}><option>Efectivo</option><option>Tarjeta</option></select>
             </label>
             <label>Instrucciones para el diseño (opcional)
-              <textarea maxLength={1000} value={observaciones} onChange={e => setObservaciones(e.target.value)} placeholder="Colores, tamaños o ubicación de los diseños..." />
+              <textarea maxLength={1000} value={observaciones} onChange={e => setObservaciones(e.target.value)} placeholder="Agrega observaciones sobre tus imágenes o diseños..." />
             </label>
-            <p>El precio se calculará usando el catálogo actual. El pago se realiza al recoger en tienda.</p>
+            <div className="aviso-personalizacion">
+  <strong>Importante:</strong>
+  <p>
+    Los pedidos en línea incluyen únicamente estampado DTF
+    grande al frente y/o en la espalda.
+  </p>
+  <p>
+    Para estampados pequeños, mangas, nombres individuales,
+    ubicaciones especiales u otras técnicas de personalización,
+    solicita una cotización por WhatsApp.
+  </p>
+</div>
+            <div aria-live="polite">
+              <h2>Resumen del pedido</h2>
+              <p>Entrega: recoger en el local.</p>
+              <p>Total estimado: <strong>${totalEstimado.toFixed(2)}</strong></p>
+              <p>El servidor confirma el precio al registrar el pedido. El pago completo se realiza en el local antes de iniciar la producción.</p>
+            </div>
             {error && <p className="invitado-error" role="alert">{error}</p>}
             <button type="submit" disabled={cargando}>{cargando ? 'Guardando pedido y archivos...' : 'Confirmar pedido personalizado'}</button>
           </form>

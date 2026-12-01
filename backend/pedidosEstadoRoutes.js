@@ -43,6 +43,7 @@ router.patch(
       const estadosPermitidos = [
         'Pendiente',
         'En producción',
+        'Listo para entregar',
         'Entregado'
       ]
 
@@ -119,7 +120,7 @@ router.patch(
 
       /* =====================================================
          ORDEN DE LOS ESTADOS
-         Pendiente → En producción → Entregado (final)
+         Pendiente → En producción → Listo para entregar → Entregado (final)
          Solo se avanza un paso, nunca se regresa.
          ===================================================== */
 
@@ -129,6 +130,8 @@ router.patch(
           'En producción',
 
         'En producción':
+          'Listo para entregar',
+        'Listo para entregar':
           'Entregado'
 
       }
@@ -178,6 +181,7 @@ router.patch(
       if (
         estado ===
           'En producción' ||
+        estado === 'Listo para entregar' ||
         estado ===
           'Entregado'
       ) {

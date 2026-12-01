@@ -1,293 +1,143 @@
-import { useEffect, useState } from 'react' // Importa herramientas para controlar las opciones del producto.
-
-import Encabezado from '../comunes/Encabezado.jsx' // Importa el encabezado.
-
-import {
-  usarCarrito
-} from '../../contexto/CarritoContexto.jsx' // Importa las funciones del carrito.
-
+import { imagenProducto } from '../../servicios/imagenesProductos.js'
+import { useState } from 'react'
+import Encabezado from '../comunes/Encabezado.jsx'
+import { usarCarrito } from '../../contexto/CarritoContexto.jsx'
 
 function DetalleProducto({
   cambiarVentana,
   producto,
   variantes
-}) { // Crea la pantalla donde el cliente configura el producto.
+}) {
 
-  const {
-    agregarAlCarrito
-  } = usarCarrito() // Obtiene la función para agregar productos.
+  const { agregarAlCarrito } = usarCarrito()
 
-
-  const variantesProducto = variantes.filter(
-    (variante) =>
-      variante.id_producto === producto?.id_producto
-  ) // Obtiene solamente las variantes del producto seleccionado.
-
-
-  const tallas = [
-    ...new Set(
-      variantesProducto.map(
-        (variante) => variante.talla
-      )
-    )
-  ] // Obtiene las tallas disponibles sin repetir.
-
-
-  const colores = [
-    ...new Set(
-      variantesProducto.map(
-        (variante) => variante.color
-      )
-    )
-  ] // Obtiene los colores disponibles sin repetir.
-
-
-  const [tallaSeleccionada, cambiarTallaSeleccionada] = useState('')
-
-  const [colorSeleccionado, cambiarColorSeleccionado] = useState('')
-
+  const [idSeleccionado, cambiarIdSeleccionado] = useState(null)
   const [cantidad, cambiarCantidad] = useState(1)
 
+  const variantesProducto = variantes.filter(
+    v => Number(v.id_producto) === Number(producto?.id_producto)
+  )
 
-  useEffect(() => { // Selecciona automáticamente las primeras opciones disponibles.
+  const varianteSeleccionada =
+    variantesProducto.find(
+      v => v.id_variante === idSeleccionado
+    ) ||
+    variantesProducto.find(
+      v => Number(v.stock) > 0
+    ) ||
+    variantesProducto[0]
 
-    if (variantesProducto.length > 0) {
+  const atributos = [
+    { campo: 'publico', etiqueta: 'Público' },
+    { campo: 'corte', etiqueta: 'Corte' },
+    { campo: 'talla', etiqueta: 'Talla' },
+    { campo: 'color', etiqueta: 'Color' }
+  ]
 
-      cambiarTallaSeleccionada(
-        variantesProducto[0].talla
+  function compatibles(indice, valor) {
+
+    const campo = atributos[indice].campo
+
+    return variantesProducto.filter(v =>
+      v[campo] === valor &&
+      atributos.slice(0, indice).every(
+        a => v[a.campo] === varianteSeleccionada?.[a.campo]
       )
+    )
+  }
 
-      cambiarColorSeleccionado(
-        variantesProducto[0].color
+  function seleccionar(indice, valor) {
+
+    const candidatas = compatibles(indice, valor)
+      .filter(v => Number(v.stock) > 0)
+
+    if (!candidatas.length) return
+
+    const campo = atributos[indice].campo
+
+    const exacta = candidatas.find(v =>
+      atributos.every(a =>
+        a.campo === campo ||
+        v[a.campo] === varianteSeleccionada?.[a.campo]
       )
+    )
 
-    }
+    const siguiente = exacta || candidatas[0]
 
-  }, [producto])
+    cambiarIdSeleccionado(siguiente.id_variante)
+    cambiarCantidad(1)
+  }
 
-
-  if (!producto) { // Evita errores si se intenta abrir sin seleccionar producto.
-
+  if (!producto) {
     return (
-
       <div className="pagina">
-
         <Encabezado cambiarVentana={cambiarVentana} />
 
         <main className="detalle-producto">
-
           <div className="sin-producto">
-
-            <h1>
-              Producto no seleccionado
-            </h1>
+            <h1>Producto no seleccionado</h1>
 
             <button
               type="button"
-              onClick={() =>
-                cambiarVentana('catalogo')
-              }
+              onClick={() => cambiarVentana('catalogo')}
             >
               VOLVER AL CATÁLOGO
             </button>
-
           </div>
-
         </main>
-
       </div>
-
     )
-
   }
 
+  const stockDisponible =
+    Number(varianteSeleccionada?.stock || 0)
 
-  const varianteSeleccionada = variantesProducto.find(
-    (variante) =>
-      variante.talla === tallaSeleccionada &&
-      variante.color === colorSeleccionado
-  ) // Busca la variante exacta según talla y color.
+  const precioFinal =
+    Number(producto.precio_base) +
+    Number(varianteSeleccionada?.precio_adicional || 0)
 
-
-  const stockDisponible = varianteSeleccionada
-    ? Number(varianteSeleccionada.stock)
-    : 0
-
-
-  const precioFinal = varianteSeleccionada
-    ? Number(producto.precio_base) +
-      Number(varianteSeleccionada.precio_adicional)
-    : Number(producto.precio_base)
-
-
-  function seleccionarTalla(talla) { // Cambia la talla y busca un color compatible.
-
-    cambiarTallaSeleccionada(talla)
-
-    const varianteCompatible = variantesProducto.find(
-      (variante) =>
-        variante.talla === talla &&
-        variante.color === colorSeleccionado
-    )
-
-
-    if (!varianteCompatible) {
-
-      const primeraCompatible = variantesProducto.find(
-        (variante) =>
-          variante.talla === talla
-      )
-
-
-      if (primeraCompatible) {
-
-        cambiarColorSeleccionado(
-          primeraCompatible.color
-        )
-
-      }
-
-    }
-
-
-    cambiarCantidad(1)
-
-  }
-
-
-  function seleccionarColor(color) { // Cambia el color y busca una talla compatible.
-
-    cambiarColorSeleccionado(color)
-
-    const varianteCompatible = variantesProducto.find(
-      (variante) =>
-        variante.color === color &&
-        variante.talla === tallaSeleccionada
-    )
-
-
-    if (!varianteCompatible) {
-
-      const primeraCompatible = variantesProducto.find(
-        (variante) =>
-          variante.color === color
-      )
-
-
-      if (primeraCompatible) {
-
-        cambiarTallaSeleccionada(
-          primeraCompatible.talla
-        )
-
-      }
-
-    }
-
-
-    cambiarCantidad(1)
-
-  }
-
-
-  function aumentarCantidad() { // Suma una pieza sin superar el inventario.
-
-    if (cantidad < stockDisponible) {
-
-      cambiarCantidad(cantidad + 1)
-
-    }
-
-  }
-
-
-  function disminuirCantidad() { // Resta una pieza sin bajar de uno.
-
-    if (cantidad > 1) {
-
-      cambiarCantidad(cantidad - 1)
-
-    }
-
-  }
-
-
-  function agregar() { // Agrega la configuración exacta al carrito.
-
-    if (!varianteSeleccionada) {
-
-      alert(
-        'La combinación de talla y color seleccionada no está disponible.'
-      )
-
-      return
-
-    }
-
-
-    if (stockDisponible <= 0) {
-
-      alert(
-        'Esta combinación se encuentra agotada.'
-      )
-
-      return
-
-    }
-
+  function agregar() {
 
     if (
+      !varianteSeleccionada ||
+      stockDisponible <= 0
+    ) {
+      alert('Esta variante no está disponible.')
+      return
+    }
+
+    if (
+      !Number.isInteger(cantidad) ||
       cantidad < 1 ||
       cantidad > stockDisponible
     ) {
-
-      alert(
-        `La cantidad disponible es de ${stockDisponible} piezas.`
-      )
-
+      alert(`Hay ${stockDisponible} piezas disponibles.`)
       return
-
     }
-
 
     agregarAlCarrito(
       {
-
         id: varianteSeleccionada.id_variante,
-
         id_producto: producto.id_producto,
-
-        id_variante:
-          varianteSeleccionada.id_variante,
-
+        id_variante: varianteSeleccionada.id_variante,
         nombre: producto.nombre,
 
+        publico: varianteSeleccionada.publico,
+        corte: varianteSeleccionada.corte,
         talla: varianteSeleccionada.talla,
-
         color: varianteSeleccionada.color,
 
         sku: varianteSeleccionada.sku,
-
         stock: stockDisponible,
-
         precio: precioFinal
-
       },
-
       cantidad
-
     )
 
-
-    alert(
-      `${cantidad} producto(s) agregado(s) al carrito.`
-    )
-
+    alert(`${cantidad} producto(s) agregado(s) al carrito.`)
 
     cambiarVentana('carrito')
-
   }
-
 
   return (
 
@@ -295,69 +145,40 @@ function DetalleProducto({
 
       <Encabezado cambiarVentana={cambiarVentana} />
 
-
       <main className="detalle-producto">
 
         <button
           className="regresar-catalogo"
           type="button"
-          onClick={() =>
-            cambiarVentana('catalogo')
-          }
+          onClick={() => cambiarVentana('catalogo')}
         >
           ← VOLVER AL CATÁLOGO
         </button>
 
-
         <section className="detalle-producto-contenido">
 
-
-          {/* ==================== INFORMACIÓN ==================== */}
-
           <div className="informacion-detalle-producto">
+            <img className="pc-foto-detalle" src={imagenProducto(producto)} alt={`Referencia visual de ${producto.nombre}`} />
+            <p className="pc-nota-imagen">Imagen ilustrativa; el color corresponde a la selección indicada.</p>
 
             <span className="categoria-detalle-producto">
-
               {producto.categoria}
-
             </span>
 
-
-            <h1>
-
-              {producto.nombre}
-
-            </h1>
-
+            <h1>{producto.nombre}</h1>
 
             <p className="descripcion-detalle-producto">
-
               {producto.descripcion ||
                 'Producto personalizado de Punto Color.'}
-
             </p>
 
-
             <div className="precio-detalle-producto">
-
-              <span>
-                PRECIO
-              </span>
-
-              <strong>
-                ${precioFinal.toFixed(2)}
-              </strong>
-
-              <small>
-                por pieza
-              </small>
-
+              <span>PRECIO</span>
+              <strong>${precioFinal.toFixed(2)}</strong>
+              <small>por pieza</small>
             </div>
 
           </div>
-
-
-          {/* ==================== CONFIGURADOR ==================== */}
 
           <div className="configurador-producto">
 
@@ -365,152 +186,117 @@ function DetalleProducto({
               CONFIGURA TU PRODUCTO
             </span>
 
+            {atributos.map((atributo, indice) => {
 
-            {/* TALLAS */}
+              const opciones = [
+                ...new Set(
+                  variantesProducto
+                    .filter(v =>
+                      atributos.slice(0, indice).every(
+                        a => v[a.campo] ===
+                          varianteSeleccionada?.[a.campo]
+                      )
+                    )
+                    .map(v => v[atributo.campo])
+                    .filter(Boolean)
+                )
+              ]
 
-            <div className="grupo-opciones-producto">
+              if (
+                atributo.campo === 'corte' &&
+                opciones.length === 1 &&
+                opciones[0] === 'No aplica'
+              ) {
+                return null
+              }
 
-              <label>
-                Talla
-              </label>
+              return (
 
-              <div className="opciones-botones-producto">
+                <div
+                  className="grupo-opciones-producto"
+                  key={atributo.campo}
+                >
 
-                {tallas.map((talla) => {
+                  <label>{atributo.etiqueta}</label>
 
-                  const tieneDisponible = variantesProducto.some(
-                    (variante) =>
-                      variante.talla === talla &&
-                      Number(variante.stock) > 0
-                  )
+                  <div className="opciones-botones-producto">
 
+                    {opciones.map(valor => {
 
-                  return (
+                      const disponible =
+                        compatibles(indice, valor)
+                          .some(v => Number(v.stock) > 0)
 
-                    <button
-                      key={talla}
-                      type="button"
-                      disabled={!tieneDisponible}
-                      className={
-                        tallaSeleccionada === talla
-                          ? 'opcion-producto-seleccionada'
-                          : ''
-                      }
-                      onClick={() =>
-                        seleccionarTalla(talla)
-                      }
-                    >
+                      return (
 
-                      {talla}
+                        <button
+                          key={valor}
+                          type="button"
+                          disabled={!disponible}
+                          className={
+                            varianteSeleccionada?.[atributo.campo]
+                              === valor
+                              ? 'opcion-producto-seleccionada'
+                              : ''
+                          }
+                          onClick={() =>
+                            seleccionar(indice, valor)
+                          }
+                        >
+                          {valor}
+                        </button>
 
-                    </button>
+                      )
+                    })}
 
-                  )
+                  </div>
 
-                })}
+                </div>
 
-              </div>
-
-            </div>
-
-
-            {/* COLORES */}
-
-            <div className="grupo-opciones-producto">
-
-              <label>
-                Color
-              </label>
-
-              <div className="opciones-botones-producto">
-
-                {colores.map((color) => {
-
-                  const disponible = variantesProducto.some(
-                    (variante) =>
-                      variante.color === color &&
-                      variante.talla === tallaSeleccionada &&
-                      Number(variante.stock) > 0
-                  )
-
-
-                  return (
-
-                    <button
-                      key={color}
-                      type="button"
-                      disabled={!disponible}
-                      className={
-                        colorSeleccionado === color
-                          ? 'opcion-producto-seleccionada'
-                          : ''
-                      }
-                      onClick={() =>
-                        seleccionarColor(color)
-                      }
-                    >
-
-                      {color}
-
-                    </button>
-
-                  )
-
-                })}
-
-              </div>
-
-            </div>
-
-
-            {/* CANTIDAD */}
+              )
+            })}
 
             <div className="grupo-opciones-producto">
 
-              <label>
-                Cantidad
-              </label>
-
+              <label>Cantidad</label>
 
               <div className="selector-cantidad-producto">
 
                 <button
                   type="button"
-                  onClick={disminuirCantidad}
+                  disabled={cantidad <= 1}
+                  onClick={() =>
+                    cambiarCantidad(cantidad - 1)
+                  }
                 >
                   −
                 </button>
 
-
                 <input
                   type="number"
                   min="1"
-                  max={stockDisponible}
+                  max={stockDisponible || 1}
                   value={cantidad}
-                  onChange={(evento) => {
+                  onChange={evento => {
 
-                    const nuevaCantidad =
-                      Number(evento.target.value)
-
+                    const valor = Number(evento.target.value)
 
                     if (
-                      nuevaCantidad >= 1 &&
-                      nuevaCantidad <= stockDisponible
+                      Number.isInteger(valor) &&
+                      valor >= 1 &&
+                      valor <= stockDisponible
                     ) {
-
-                      cambiarCantidad(
-                        nuevaCantidad
-                      )
-
+                      cambiarCantidad(valor)
                     }
-
                   }}
                 />
 
-
                 <button
                   type="button"
-                  onClick={aumentarCantidad}
+                  disabled={cantidad >= stockDisponible}
+                  onClick={() =>
+                    cambiarCantidad(cantidad + 1)
+                  }
                 >
                   +
                 </button>
@@ -519,69 +305,56 @@ function DetalleProducto({
 
             </div>
 
-
-            {/* DISPONIBILIDAD */}
-
             <div className="disponibilidad-producto">
 
-              {varianteSeleccionada &&
-              stockDisponible > 0 ? (
+              {stockDisponible > 0 ? (
 
                 <>
-
                   <span className="punto-disponible"></span>
 
                   <strong>
-                    Disponible
+                    {stockDisponible} piezas disponibles
                   </strong>
-
                 </>
 
               ) : (
 
                 <>
-
                   <span className="punto-agotado"></span>
-
-                  <strong>
-                    Combinación no disponible
-                  </strong>
-
+                  <strong>Combinación no disponible</strong>
                 </>
 
               )}
 
             </div>
 
-
-            {/* RESUMEN */}
-
             {varianteSeleccionada && (
 
               <div className="resumen-configuracion-producto">
 
-                <span>
-                  TU SELECCIÓN
-                </span>
+                <span>TU SELECCIÓN</span>
 
                 <p>
                   <strong>Producto:</strong>{' '}
                   {producto.nombre}
                 </p>
 
-                <p>
-                  <strong>Talla:</strong>{' '}
-                  {varianteSeleccionada.talla}
-                </p>
+                {atributos
+                  .filter(a =>
+                    varianteSeleccionada[a.campo] &&
+                    varianteSeleccionada[a.campo] !== 'No aplica'
+                  )
+                  .map(a => (
+
+                    <p key={a.campo}>
+                      <strong>{a.etiqueta}:</strong>{' '}
+                      {varianteSeleccionada[a.campo]}
+                    </p>
+
+                  ))}
 
                 <p>
-                  <strong>Color:</strong>{' '}
-                  {varianteSeleccionada.color}
-                </p>
-
-                <p>
-                  <strong>Cantidad:</strong>{' '}
-                  {cantidad}
+                  <strong>Cantidad:</strong> {cantidad}
                 </p>
 
                 <p>
@@ -593,13 +366,13 @@ function DetalleProducto({
 
             )}
 
-
             <button
               className="boton-agregar-detalle"
               type="button"
               disabled={
                 !varianteSeleccionada ||
-                stockDisponible <= 0
+                stockDisponible <= 0 ||
+                cantidad > stockDisponible
               }
               onClick={agregar}
             >
@@ -615,8 +388,6 @@ function DetalleProducto({
     </div>
 
   )
-
 }
-
 
 export default DetalleProducto

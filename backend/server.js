@@ -46,6 +46,8 @@ app.use(cors())
 
 app.use(express.json())
 
+app.use('/api', require('./seguridadRoutes'))
+
 app.use('/api', pedidosInvitadosRoutes)
 app.use('/api', pedidosRegistradosPersonalizados)
 
@@ -1490,8 +1492,8 @@ app.post(
 
 
         if (
-          !idVariante ||
-          !cantidad ||
+          !Number.isSafeInteger(idVariante) || idVariante < 1 ||
+          !Number.isSafeInteger(cantidad) ||
           cantidad <= 0
         ) {
 
@@ -1581,7 +1583,7 @@ app.post(
         if (
           Number(
             variante.stock
-          ) < cantidad
+          ) < cantidad + detallesPreparados.filter(d => d.id_variante === idVariante).reduce((s,d) => s + d.cantidad, 0)
         ) {
 
           throw new Error(
@@ -2104,6 +2106,8 @@ app.get(
             dp.subtotal,
 
             p.nombre AS producto,
+            (SELECT nombre FROM publico WHERE id_publico=pv.id_publico) AS publico,
+            (SELECT nombre FROM corte WHERE id_corte=pv.id_corte) AS corte,
 
             t.nombre AS talla,
 
@@ -2139,6 +2143,13 @@ app.get(
           [idPedido]
         )
 
+
+      if (req.usuarioActual.rol !== 'Administrador' && Number(pedidos[0].id_usuario) !== req.idUsuario) {
+        return res.status(403).json({ mensaje: 'No puedes consultar este pedido.' })
+      }
+
+      const [disenos] = req.usuarioActual.rol === 'Administrador' ? await conexion.query(`SELECT d.id_diseno,d.id_detalle,d.posicion FROM diseno_pedido d JOIN detalle_pedido dp ON dp.id_detalle=d.id_detalle WHERE dp.id_pedido=?`, [idPedido]) : [[]]
+      for (const detalle of detalles) detalle.disenos = disenos.filter(d => d.id_detalle === detalle.id_detalle)
 
       res.json({
 

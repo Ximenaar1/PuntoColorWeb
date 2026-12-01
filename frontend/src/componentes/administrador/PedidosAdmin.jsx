@@ -8,7 +8,8 @@ import MenuAdministrador from './MenuAdministrador.jsx'
 import {
   obtenerPedidosAdmin,
   obtenerDetallePedido,
-  cambiarEstadoPedido
+  cambiarEstadoPedido,
+  descargarDiseno
 } from '../../servicios/api.js'
 
 import './PedidosAdminDetalle.css'
@@ -43,6 +44,20 @@ function PedidosAdmin({
   cambiandoEstado,
   cambiarCambiandoEstado
 ] = useState(false)
+
+function notificarWhatsApp(pedido) {
+  const digitos = String(pedido.telefono || '').replace(/\D/g, '')
+  const telefono = digitos.length === 10 ? `52${digitos}` : digitos
+  if (!/^52[0-9]{10}$/.test(telefono)) {
+    alert('El pedido no tiene un teléfono mexicano válido para WhatsApp.')
+    return
+  }
+  const entrega = pedido.tipo_entrega === 'envio'
+    ? 'Tu pedido está listo para coordinar el envío.'
+    : 'Tu pedido está listo para recoger en el local.'
+  const mensaje = `¡Hola, ${pedido.nombre || 'cliente'}! Somos Punto Color. ${entrega} Folio: ${pedido.folio}. Gracias por tu preferencia.`
+  window.open(`https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener,noreferrer')
+}
 
 async function actualizarEstado(
   pedido,
@@ -301,6 +316,8 @@ async function actualizarEstado(
     ).length
 
 
+  const cantidadListos = pedidos.filter(p => p.estado === 'Listo para entregar').length
+
   const cantidadEntregados =
     pedidos.filter(
       (pedido) =>
@@ -400,6 +417,8 @@ async function actualizarEstado(
 
           </article>
 
+
+          <article><span>LISTOS PARA ENTREGAR</span><strong>{cantidadListos}</strong></article>
 
           <article>
 
@@ -630,12 +649,23 @@ async function actualizarEstado(
       onClick={() =>
         actualizarEstado(
           pedido,
-          'Entregado'
+          'Listo para entregar'
         )
       }
     >
+      LISTO PARA ENTREGAR
+    </button>
+
+  )}
+
+  {pedido.estado === 'Listo para entregar' && (
+    <>
+    <button type="button" onClick={() => notificarWhatsApp(pedido)}>NOTIFICAR POR WHATSAPP</button>
+    <button type="button" disabled={cambiandoEstado}
+      onClick={() => actualizarEstado(pedido, 'Entregado')}>
       ENTREGAR
     </button>
+    </>
 
   )}
 
@@ -890,6 +920,13 @@ async function actualizarEstado(
                             <h4>
                               {detalle.producto}
                             </h4>
+                            <p>{detalle.publico} / {detalle.corte}</p>
+                            {(detalle.disenos || []).map(diseno => (
+                              <button key={diseno.id_diseno} type="button" onClick={async () => {
+                                try { await descargarDiseno(diseno.id_diseno) }
+                                catch(error) { alert(error.message) }
+                              }}>DESCARGAR DISEÑO {diseno.posicion.toUpperCase()}</button>
+                            ))}
 
                             <p>
                               Talla:{' '}
