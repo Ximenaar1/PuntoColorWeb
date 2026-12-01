@@ -299,7 +299,7 @@ router.post(
 
           LIMIT 1
 
-          FOR UPDATE OF p
+          FOR UPDATE 
           `,
           [Number(id_pedido)]
         )
