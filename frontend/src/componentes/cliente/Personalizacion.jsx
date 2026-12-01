@@ -5,6 +5,7 @@ import {
 import Encabezado from '../comunes/Encabezado.jsx'
 
 import './PersonalizacionWhatsApp.css'
+import PersonalizacionWeb from './PersonalizacionWeb.jsx'
 
 
 function Personalizacion({
@@ -121,6 +122,9 @@ ${descripcion}
 
 
       <main className="personalizacion-whatsapp">
+        <PersonalizacionWeb cambiarVentana={cambiarVentana} />
+        <details style={{ marginBottom: 30 }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, padding: 12 }}>O también puedes solicitar una cotización por WhatsApp</summary>
 
 
         {/* =====================================================
@@ -142,7 +146,7 @@ ${descripcion}
 
 
             <p>
-              Cuéntanos tu idea y recibe atención personalizada directamente por WhatsApp.
+              Si lo prefieres, también puedes solicitar una cotización mediante WhatsApp.
             </p>
 
 
@@ -443,6 +447,7 @@ ${descripcion}
 
         </section>
 
+        </details>
       </main>
 
     </div>

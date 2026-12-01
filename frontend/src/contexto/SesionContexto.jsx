@@ -46,8 +46,9 @@ export function ProveedorSesion({
   )
 
 
-  function abrirSesion(usuario) { // Guarda al usuario que inició sesión.
+  function abrirSesion(usuario, token) { // Guarda al usuario que inició sesión.
 
+    if (token) sessionStorage.setItem('tokenPuntoColor', token)
     cambiarUsuarioActivo(usuario)
 
 
@@ -67,6 +68,7 @@ export function ProveedorSesion({
     sessionStorage.removeItem(
       'usuarioPuntoColor'
     )
+    sessionStorage.removeItem('tokenPuntoColor')
 
   }
 

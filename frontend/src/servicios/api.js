@@ -469,3 +469,27 @@ export async function consultarPedidoInvitado(codigo) {
     method: 'POST', body: JSON.stringify({ codigo })
   })
 }
+
+
+// Pedidos personalizados de clientes registrados (requiere sesión firmada).
+export async function crearPedidoPersonalizadoRegistrado(datos) {
+  return peticionRegistrado('/registrados/personalizados', datos)
+}
+
+export async function cargarDisenosRegistrado(idPedido, idDetalle, datos) {
+  return peticionRegistrado(`/registrados/personalizados/${idPedido}/${idDetalle}/disenos`, datos)
+}
+
+async function peticionRegistrado(ruta, datos) {
+  const token = sessionStorage.getItem('tokenPuntoColor')
+  if (!token) throw new Error('Vuelve a iniciar sesión para realizar el pedido.')
+  const archivo = datos instanceof FormData
+  const res = await fetch(`${URL_API}${ruta}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, ...(!archivo && { 'Content-Type': 'application/json' }) },
+    body: archivo ? datos : JSON.stringify(datos)
+  })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.mensaje || 'Error al guardar el pedido.')
+  return json
+}
