@@ -62,9 +62,9 @@ router.get(
             p.folio,
             p.fecha,
 
-            u.nombre,
-            u.apellido,
-            u.correo,
+            COALESCE(u.nombre, i.nombre) AS nombre,
+            COALESCE(u.apellido, '') AS apellido,
+            COALESCE(u.correo, i.correo) AS correo,
 
             ep.nombre AS estado_pedido,
 
@@ -187,10 +187,8 @@ router.get(
 
           FROM pedido p
 
-          INNER JOIN usuario u
-            ON
-            u.id_usuario =
-            p.id_usuario
+          LEFT JOIN usuario u ON u.id_usuario = p.id_usuario
+          LEFT JOIN invitado i ON i.id_invitado = p.id_invitado
 
           INNER JOIN estado_pedido ep
             ON
@@ -463,31 +461,26 @@ router.post(
          REGISTRAR PAGO
          ===================================================== */
 
-      const [resultado] =
-        await cliente.query(
-          `
-          INSERT INTO pago
-          (
-            id_pedido,
-            id_metodo,
-            id_estado_pago,
-            monto,
-            referencia,
-            fecha_pago
-          )
-          VALUES (?, ?, ?, ?, ?, NOW())
-          `,
-          [
-            Number(id_pedido),
-            idMetodo,
-            idEstadoPago,
-            saldo,
-            referencia
-              ? String(referencia).trim()
-              : null
-          ]
-        )
-
+      const [pendientes] = await cliente.query(`
+        SELECT pg.id_pago FROM pago pg
+        INNER JOIN estado_pago ep ON ep.id_estado_pago = pg.id_estado_pago
+        WHERE pg.id_pedido = ? AND ep.nombre = 'Pendiente'
+        ORDER BY pg.id_pago DESC LIMIT 1
+      `, [Number(id_pedido)])
+      const referenciaFinal = referencia ? String(referencia).trim() : null
+      let idPago
+      if (pendientes.length) {
+        idPago = pendientes[0].id_pago
+        await cliente.query(`UPDATE pago SET id_metodo = ?, id_estado_pago = ?,
+          monto = ?, referencia = ?, fecha_pago = NOW() WHERE id_pago = ?`,
+          [idMetodo, idEstadoPago, saldo, referenciaFinal, idPago])
+      } else {
+        const [resultado] = await cliente.query(`INSERT INTO pago
+          (id_pedido, id_metodo, id_estado_pago, monto, referencia, fecha_pago)
+          VALUES (?, ?, ?, ?, ?, NOW())`,
+          [Number(id_pedido), idMetodo, idEstadoPago, saldo, referenciaFinal])
+        idPago = resultado.insertId
+      }
 
       await cliente.commit()
 
@@ -498,7 +491,7 @@ router.post(
           'Pago confirmado correctamente.',
 
         id_pago:
-          resultado.insertId,
+          idPago,
 
         folio:
           pedido.folio,

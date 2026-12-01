@@ -73,6 +73,9 @@ function ProductosAdmin({
     cambiarVarianteEditar
   ] = useState(null)
 
+const [idPublico, cambiarIdPublico] = useState('1')
+
+const [idCorte, cambiarIdCorte] = useState('1')
 
   const [talla, cambiarTalla] =
     useState('')
@@ -354,6 +357,8 @@ function ProductosAdmin({
 
   function limpiarFormularioVariante() {
 
+    cambiarIdPublico('1')
+cambiarIdCorte('1')
     cambiarVarianteEditar(
       null
     )
@@ -377,43 +382,67 @@ function ProductosAdmin({
      PREPARAR EDICIÓN DE VARIANTE
      ========================================================= */
 
-  function prepararVarianteEdicion(
-    variante
-  ) {
+function prepararVarianteEdicion(variante) {
 
-    cambiarVarianteEditar(
-      variante
-    )
+  cambiarIdPublico(String(variante.id_publico ?? 1))
+  cambiarIdCorte(String(variante.id_corte ?? 1))
 
-    cambiarTalla(
-      variante.talla
-    )
+  cambiarVarianteEditar(variante)
 
-    cambiarColor(
-      variante.color
-    )
+  cambiarTalla(variante.talla)
 
-    cambiarSku(
-      variante.sku
-    )
+  cambiarColor(variante.color)
 
-    cambiarStock(
-      String(variante.stock)
-    )
+  cambiarSku(variante.sku)
 
-    cambiarPrecioAdicional(
-      String(
-        variante.precio_adicional ||
-        0
-      )
-    )
+  cambiarStock(String(variante.stock))
 
-  }
+  cambiarPrecioAdicional(
+    String(variante.precio_adicional || 0)
+  )
 
-
+}
   /* =========================================================
      GUARDAR VARIANTE
      ========================================================= */
+
+function generarSku() {
+
+  if (!productoVariantes || !talla.trim() || !color.trim()) {
+    alert('Selecciona público, corte, talla y color.')
+    return
+  }
+
+  const limpiar = texto =>
+    String(texto)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+
+  const publicos = {
+    1: 'AD',
+    2: 'JUV',
+    3: 'INF'
+  }
+
+  const cortes = {
+    1: 'UNI',
+    2: 'DAM',
+    3: 'CAB',
+    4: 'NA'
+  }
+
+  cambiarSku([
+    'PC',
+    productoVariantes.id_producto,
+    publicos[idPublico],
+    cortes[idCorte],
+    limpiar(talla),
+    limpiar(color)
+  ].join('-').slice(0, 50))
+
+}
 
   async function guardarVariante(
     evento
@@ -464,6 +493,9 @@ function ProductosAdmin({
 
         id_producto:
           productoVariantes.id_producto,
+          id_publico: Number(idPublico),
+
+          id_corte: Number(idCorte),
 
         talla:
           talla.trim(),
@@ -935,15 +967,15 @@ function ProductosAdmin({
 
                         <div>
 
-                          <strong>
-                            {variante.talla}
-                          </strong>
+  <strong>
+    {variante.publico} / {variante.corte} / {variante.talla}
+  </strong>
 
-                          <span>
-                            {variante.color}
-                          </span>
+  <span>
+    {variante.color}
+  </span>
 
-                        </div>
+</div>
 
 
                         <div>
@@ -1026,7 +1058,40 @@ function ProductosAdmin({
                     guardarVariante
                   }
                 >
+<label htmlFor="publicoVariante">
+  Público
+</label>
 
+<select
+  id="publicoVariante"
+  value={idPublico}
+  onChange={(evento) =>
+    cambiarIdPublico(evento.target.value)
+  }
+  required
+>
+  <option value="1">Adulto</option>
+  <option value="2">Juvenil</option>
+  <option value="3">Infantil</option>
+</select>
+
+<label htmlFor="corteVariante">
+  Corte
+</label>
+
+<select
+  id="corteVariante"
+  value={idCorte}
+  onChange={(evento) =>
+    cambiarIdCorte(evento.target.value)
+  }
+  required
+>
+  <option value="1">Unisex</option>
+  <option value="2">Dama</option>
+  <option value="3">Caballero</option>
+  <option value="4">No aplica</option>
+</select>
                   <label htmlFor="tallaVariante">
                     Talla / medida / opción
                   </label>
@@ -1080,6 +1145,14 @@ function ProductosAdmin({
                     required
                   />
 
+
+<button
+  type="button"
+  className="boton-cancelar-variante"
+  onClick={generarSku}
+>
+  GENERAR SKU AUTOMÁTICAMENTE
+</button>
 
                   <label htmlFor="stockVariante">
                     Stock

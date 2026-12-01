@@ -594,3 +594,12 @@
   padding: 12px;
   font-weight: bold;
 }
+
+/* Recursos ilustrativos del catálogo textil */
+.pc-foto-catalogo,.pc-foto-inicio,.pc-foto-detalle,.pc-foto-carrito {display:block;object-fit:contain;background:#f1f2f5;border-radius:12px;max-width:100%;box-sizing:border-box;}
+.pc-foto-catalogo {width:100%;height:200px;margin-bottom:16px;}
+.pc-foto-inicio {width:100%;height:135px;margin-bottom:12px;}
+.pc-foto-detalle {width:100%;height:290px;margin-bottom:8px;}
+.pc-nota-imagen {font-size:12px;opacity:.75;margin:0 0 20px;}
+.pc-foto-carrito {width:90px;height:90px;margin-bottom:8px;}
+@media(max-width:600px){.pc-foto-detalle{height:220px}.pc-foto-catalogo{height:170px}.pc-foto-inicio{height:110px}}
