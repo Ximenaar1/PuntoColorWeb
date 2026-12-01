@@ -40,8 +40,16 @@ function InventarioAdmin({
           .includes(texto) ||
 
         variante.color
-          .toLowerCase()
-          .includes(texto)
+  .toLowerCase()
+  .includes(texto) ||
+
+(variante.publico || '')
+  .toLowerCase()
+  .includes(texto) ||
+
+(variante.corte || '')
+  .toLowerCase()
+  .includes(texto)
 
       )
 
@@ -308,8 +316,8 @@ function InventarioAdmin({
 
 
                   <span>
-                    {variante.talla} /{' '}
-                    {variante.color}
+{variante.publico} / {variante.corte} /{' '}
+{variante.talla} / {variante.color}
                   </span>
 
 

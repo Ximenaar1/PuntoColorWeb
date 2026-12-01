@@ -1,4 +1,3 @@
-
 /* ============================================
    PUNTO COLOR - PEDIDO COMO INVITADO
    ============================================ */
@@ -101,6 +100,11 @@ function PedidoInvitado({ cambiarVentana }) {
     evento.preventDefault()
     setError('')
 
+    if (!/^\d{10}$/.test(telefono)) {
+      setError('Escribe un teléfono mexicano de 10 dígitos.')
+      return
+    }
+
     if (playeras.some(p => !p.id_variante)) {
       setError('Selecciona las playeras')
       return
@@ -184,7 +188,7 @@ function PedidoInvitado({ cambiarVentana }) {
             </p>
 
             <p>
-              Pago: {confirmacion.metodo} al recoger
+              Pago: {confirmacion.metodo}. Pago presencial antes de producción.
             </p>
 
             <label>Código de seguimiento</label>
@@ -253,9 +257,15 @@ function PedidoInvitado({ cambiarVentana }) {
 
               <input
                 required
-                maxLength={20}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                minLength={10}
+                maxLength={10}
+                pattern="[0-9]{10}"
+                title="Escribe 10 dígitos"
                 value={telefono}
-                onChange={e => setTelefono(e.target.value)}
+                onChange={e => setTelefono(e.target.value.replace(/\D/g, '').slice(0, 10))}
               />
             </label>
 
@@ -273,7 +283,7 @@ function PedidoInvitado({ cambiarVentana }) {
                 </legend>
 
                 <label>
-                  Modelo, talla y color
+                  Modelo, público, corte, talla y color
 
                   <select
                     required
@@ -297,7 +307,7 @@ function PedidoInvitado({ cambiarVentana }) {
                         key={v.id_variante}
                         value={v.id_variante}
                       >
-                        {v.producto} - {v.talla} -
+                        {v.producto} / {v.publico || 'Adulto'} / {v.corte || 'Unisex'} - {v.talla} -
                         {v.color} - $
                         {Number(v.precio_base) +
                           Number(v.precio_adicional || 0)}
@@ -375,7 +385,7 @@ function PedidoInvitado({ cambiarVentana }) {
             {/* FORMA DE PAGO */}
 
             <label>
-              Método de pago al recoger
+              Método de pago presencial
 
               <select
                 value={metodo}
@@ -387,9 +397,19 @@ function PedidoInvitado({ cambiarVentana }) {
             </label>
 
             <p>
-              El pago se realizará en el local.
+              El pago completo se realizará en el local antes de iniciar la producción.
               No se cobran tarjetas por internet.
             </p>
+
+            <div aria-live="polite">
+              <h2>Resumen del pedido</h2>
+              <p>Entrega: recoger en el local.</p>
+              <p>Total estimado: <strong>${playeras.reduce((total, p) => {
+                const v = variantes.find(v => Number(v.id_variante) === Number(p.id_variante))
+                return total + (v ? Number(v.precio_base) + Number(v.precio_adicional || 0) : 0)
+              }, 0).toFixed(2)}</strong></p>
+              <p>El servidor confirma el precio al registrar el pedido.</p>
+            </div>
 
             {error && (
               <p className="invitado-error">

@@ -1,3 +1,4 @@
+import { imagenProducto } from '../../servicios/imagenesProductos.js'
 import Encabezado from '../comunes/Encabezado.jsx'
 
 
@@ -189,6 +190,7 @@ function Catalogo({
                   >
 
 
+                    <img className="pc-foto-catalogo" src={imagenProducto(producto)} alt={`Referencia visual de ${producto.nombre}`} loading="lazy" />
                     {/* CATEGORÍA */}
 
                     <span className="categoria-producto">

@@ -238,9 +238,7 @@ function PagosAdmin({
       pedido
     )
 
-    cambiarMetodoPago(
-      'Transferencia'
-    )
+    cambiarMetodoPago(pedido.metodo_pago || 'Transferencia')
 
     cambiarReferencia('')
 
@@ -1019,6 +1017,7 @@ function PagosAdmin({
                   Efectivo
                 </option>
 
+                <option value="Tarjeta">Tarjeta</option>
               </select>
 
 
@@ -1117,4 +1116,4 @@ function PagosAdmin({
 }
 
 
-export default PagosAdmin         
+export default PagosAdmin

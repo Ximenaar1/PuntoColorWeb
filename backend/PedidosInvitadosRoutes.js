@@ -1,4 +1,3 @@
-
 /* ==============================================
    PEDIDOS COMO INVITADO - PUNTO COLOR
    Máximo dos playeras.
@@ -103,7 +102,7 @@ router.post('/invitados/pedidos', limitar, (req, res) => {
       if (
         nombre.length < 2 ||
         nombre.length > 120 ||
-        !/^[0-9+()\s-]{8,20}$/.test(telefono)
+        !/^[0-9]{10}$/.test(telefono)
       ) {
         throw errorHttp('Nombre o teléfono inválidos')
       }

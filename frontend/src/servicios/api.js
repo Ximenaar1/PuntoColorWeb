@@ -10,17 +10,15 @@ async function hacerPeticion(
   opciones = {}
 ) {
 
-  const respuesta = await fetch(
-    `${URL_API}${ruta}`,
-    {
-      headers: {
-        'Content-Type': 'application/json',
-        ...opciones.headers
-      },
-
-      ...opciones
+  const token = sessionStorage.getItem('tokenPuntoColor')
+  const respuesta = await fetch(`${URL_API}${ruta}`, {
+    ...opciones,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...opciones.headers
     }
-  )
+  })
 
 
   const datos =
@@ -492,4 +490,38 @@ async function peticionRegistrado(ruta, datos) {
   const json = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(json.mensaje || 'Error al guardar el pedido.')
   return json
+}
+
+// Catálogos de variantes textiles
+
+export async function obtenerPublicos() {
+  return hacerPeticion('/publicos')
+}
+
+export async function obtenerCortes() {
+  return hacerPeticion('/cortes')
+}
+
+// Generación masiva de variantes
+
+export async function agregarVariantesMasivas(datos) {
+  return hacerPeticion('/variantes/masivas', {
+    method: 'POST',
+    body: JSON.stringify(datos)
+  })
+}
+
+
+export async function descargarDiseno(id, nombre) {
+  const token = sessionStorage.getItem('tokenPuntoColor')
+  const res = await fetch(`${URL_API}/disenos/${id}`, {headers: {Authorization: `Bearer ${token || ''}`}})
+  if (!res.ok) { const datos = await res.json().catch(()=>({})); throw new Error(datos.mensaje || 'No se pudo descargar el diseño.') }
+  const url = URL.createObjectURL(await res.blob())
+  const enlace = document.createElement('a')
+  enlace.href = url
+  enlace.download = nombre || 'diseno'
+  document.body.appendChild(enlace)
+  enlace.click()
+  enlace.remove()
+  setTimeout(()=>URL.revokeObjectURL(url), 1000)
 }
