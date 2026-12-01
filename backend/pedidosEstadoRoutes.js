@@ -96,7 +96,7 @@ router.patch(
 
           LIMIT 1
 
-          FOR UPDATE OF p
+          FOR UPDATE
           `,
           [idPedido]
         )
