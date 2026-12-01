@@ -12,11 +12,8 @@ require('dotenv').config()
 
 const conexion = require('./db')
 
-// ==========================================
-// PEDIDOS DE CLIENTES INVITADOS
-// ==========================================
-const pedidosInvitadosRoutes =
-  require('./PedidosInvitadosRoutes')
+// Compras y seguimiento sin cuenta
+const pedidosInvitadosRoutes = require('./PedidosInvitadosRoutes')
 
 
 /* =========================================================
@@ -47,7 +44,6 @@ app.use(cors())
 
 app.use(express.json())
 
-// API para compras y seguimiento de invitados
 app.use('/api', pedidosInvitadosRoutes)
 
 
@@ -1918,10 +1914,10 @@ app.get(
             p.direccion_entrega,
             p.observaciones,
 
-            u.nombre,
-            u.apellido,
+            COALESCE(u.nombre, i.nombre) AS nombre,
+            COALESCE(u.apellido, '') AS apellido,
             u.correo,
-            u.telefono,
+            COALESCE(u.telefono, i.telefono) AS telefono,
 
             ep.nombre AS estado,
 
@@ -1935,10 +1931,8 @@ app.get(
 
           FROM pedido p
 
-          INNER JOIN usuario u
-            ON
-            u.id_usuario =
-            p.id_usuario
+          LEFT JOIN usuario u ON u.id_usuario = p.id_usuario
+          LEFT JOIN invitado i ON i.id_invitado = p.id_invitado
 
           INNER JOIN estado_pedido ep
             ON
@@ -1960,9 +1954,11 @@ app.get(
             p.direccion_entrega,
             p.observaciones,
             u.nombre,
+            i.nombre,
             u.apellido,
             u.correo,
             u.telefono,
+            i.telefono,
             ep.nombre
 
           ORDER BY
@@ -2020,10 +2016,10 @@ app.get(
             p.direccion_entrega,
             p.observaciones,
 
-            u.nombre,
-            u.apellido,
+            COALESCE(u.nombre, i.nombre) AS nombre,
+            COALESCE(u.apellido, '') AS apellido,
             u.correo,
-            u.telefono,
+            COALESCE(u.telefono, i.telefono) AS telefono,
 
             ep.nombre AS estado,
 
@@ -2037,10 +2033,8 @@ app.get(
 
           FROM pedido p
 
-          INNER JOIN usuario u
-            ON
-            u.id_usuario =
-            p.id_usuario
+          LEFT JOIN usuario u ON u.id_usuario = p.id_usuario
+          LEFT JOIN invitado i ON i.id_invitado = p.id_invitado
 
           INNER JOIN estado_pedido ep
             ON
@@ -2065,9 +2059,11 @@ app.get(
             p.direccion_entrega,
             p.observaciones,
             u.nombre,
+            i.nombre,
             u.apellido,
             u.correo,
             u.telefono,
+            i.telefono,
             ep.nombre
           `,
           [idPedido]

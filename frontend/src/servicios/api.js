@@ -10,17 +10,15 @@ async function hacerPeticion(
   opciones = {}
 ) {
 
-  const esArchivo = opciones.body instanceof FormData
-
   const respuesta = await fetch(
     `${URL_API}${ruta}`,
     {
       headers: {
-        ...(!esArchivo && {
-          'Content-Type': 'application/json'
-        }),
+        'Content-Type': 'application/json',
         ...opciones.headers
       },
+
+      ...opciones
     }
   )
 
@@ -456,23 +454,18 @@ export async function cambiarEstadoPedido(
 
 }
 
-// ==========================================
-// PEDIDOS INVITADOS
-// ==========================================
-
-// Registrar pedido sin cuenta
-export function crearPedidoInvitado(datos) {
-  return hacerPeticion('/invitados/pedidos', {
-    method: 'POST',
-    body: datos,
-    headers: {}
+// Invitados: usar FormData sin fijar manualmente Content-Type.
+export async function crearPedidoInvitado(formulario) {
+  const respuesta = await fetch(`${URL_API}/invitados/pedidos`, {
+    method: 'POST', body: formulario
   })
+  const datos = await respuesta.json().catch(() => ({}))
+  if (!respuesta.ok) throw new Error(datos.mensaje || 'Error al crear el pedido de invitado.')
+  return datos
 }
 
-// Consultar pedido mediante código
-export function consultarPedidoInvitado(codigo) {
+export async function consultarPedidoInvitado(codigo) {
   return hacerPeticion('/invitados/seguimiento', {
-    method: 'POST',
-    body: JSON.stringify({ codigo })
+    method: 'POST', body: JSON.stringify({ codigo })
   })
 }

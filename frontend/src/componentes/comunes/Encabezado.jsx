@@ -188,6 +188,14 @@ function Encabezado({
           INICIAR SESIÓN
         </button>
 
+        {/* Compra y seguimiento para invitados */}
+        <button type="button" onClick={() => cambiarVentana('pedidoInvitado')}>
+          PEDIDO INVITADO
+        </button>
+        <button type="button" onClick={() => cambiarVentana('seguimientoInvitado')}>
+          SEGUIR PEDIDO
+        </button>
+
       </nav>
 
     </header>
