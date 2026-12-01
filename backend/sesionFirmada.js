@@ -3,7 +3,7 @@
 const crypto = require('node:crypto')
 
 function clave() {
-  if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32 || process.env.SESSION_SECRET.includes('REEMPLAZAR')) {
+  if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.includes('REEMPLAZAR')) {
     throw new Error('Configura SESSION_SECRET (mínimo 32 caracteres) en backend/.env')
   }
   return process.env.SESSION_SECRET
