@@ -42,7 +42,7 @@ function InicioSesion({
 
 
       abrirSesion(
-        resultado.usuario
+        resultado.usuario, resultado.token
       ) // Guarda globalmente al usuario.
 
 

@@ -1492,3 +1492,29 @@ body.modo-oscuro .campo-existencia {
   }
 
 }
+
+/* ============================================
+   TARJETAS ADMINISTRATIVAS - MODO OSCURO
+   ============================================ */
+
+/* Títulos de las tarjetas */
+body.modo-oscuro
+.tarjetas-panel-administrador
+.tarjeta-panel-administrador strong {
+  color: #ffffff !important;
+}
+
+/* Descripciones de las tarjetas */
+body.modo-oscuro
+.tarjetas-panel-administrador
+.tarjeta-panel-administrador p {
+  color: #e8eaf0 !important;
+  opacity: 1;
+}
+
+/* Mantener los encabezados pequeños en rosa */
+body.modo-oscuro
+.tarjetas-panel-administrador
+.tarjeta-panel-administrador > span {
+  color: #ff3385;
+}

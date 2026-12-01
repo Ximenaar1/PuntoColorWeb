@@ -11,6 +11,8 @@ const bcrypt = require('bcryptjs')
 require('dotenv').config()
 
 const conexion = require('./db')
+const { crearToken } = require('./sesionFirmada')
+const pedidosRegistradosPersonalizados = require('./PedidosRegistradosPersonalizadosRoutes')
 
 // Compras y seguimiento sin cuenta
 const pedidosInvitadosRoutes = require('./PedidosInvitadosRoutes')
@@ -45,6 +47,7 @@ app.use(cors())
 app.use(express.json())
 
 app.use('/api', pedidosInvitadosRoutes)
+app.use('/api', pedidosRegistradosPersonalizados)
 
 
 /* =========================================================
@@ -528,6 +531,8 @@ app.post(
         rol:
           usuario.rol,
 
+
+        token: crearToken(usuario),
 
         /* También dentro de usuario */
         usuario:
