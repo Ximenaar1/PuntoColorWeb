@@ -2094,6 +2094,22 @@ app.get(
 
             ep.nombre AS estado,
 
+            /*
+              Suma de pagos confirmados.
+              Misma fórmula que usa la pantalla de Pagos.
+            */
+            COALESCE(
+              (
+                SELECT SUM(pg.monto)
+                FROM pago pg
+                INNER JOIN estado_pago epa
+                  ON epa.id_estado_pago = pg.id_estado_pago
+                WHERE pg.id_pedido = p.id_pedido
+                  AND epa.nombre = 'Pagado'
+              ),
+              0
+            ) AS pagado,
+
             COALESCE(
               SUM(
                 dp.cantidad *

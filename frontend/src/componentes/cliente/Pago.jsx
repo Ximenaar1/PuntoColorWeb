@@ -18,6 +18,8 @@ import {
 
 import './Pago.css'
 
+import TarjetaDatosBancarios from './TarjetaDatosBancarios.jsx'
+
 
 /* =========================================================
    MÉTODOS DE PAGO
@@ -49,7 +51,8 @@ const METODOS_PAGO = [
 function Pago({
   cambiarVentana,
   datosEntrega,
-  cargarVariantes
+  cargarVariantes,
+  mostrarPedidoNuevo
 }) {
 
   const {
@@ -456,6 +459,23 @@ function Pago({
 
 
       /*
+        Al llegar a Mis pedidos se abre el detalle
+        de este pedido, que funciona como confirmación.
+      */
+
+      if (
+        mostrarPedidoNuevo &&
+        resultado.id_pedido
+      ) {
+
+        mostrarPedidoNuevo(
+          resultado.id_pedido
+        )
+
+      }
+
+
+      /*
         Después de registrar el pedido
         mandamos al cliente a Mis Pedidos.
       */
@@ -621,6 +641,17 @@ function Pago({
               </p>
 
             </div>
+
+
+            {/* DATOS BANCARIOS */}
+
+            {['Transferencia', 'Depósito'].includes(
+              metodoElegido
+            ) && (
+
+              <TarjetaDatosBancarios />
+
+            )}
 
           </section>
 
