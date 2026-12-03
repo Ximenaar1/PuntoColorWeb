@@ -1,3 +1,4 @@
+import { imagenProducto } from '../../servicios/imagenesProductos.js'
 import Encabezado from '../comunes/Encabezado.jsx' // Importa el encabezado.
 
 import {
@@ -75,10 +76,14 @@ function Carrito({ cambiarVentana }) {
                 >
 
                   <div className="datos-carrito">
+                    <img className="pc-foto-carrito" src={imagenProducto(producto)} alt={`Referencia visual de ${producto.nombre}`} loading="lazy" />
 
                     <h2>
                       {producto.nombre}
                     </h2>
+
+                    {producto.publico && <span>Público: {producto.publico}</span>}
+                    {producto.corte && producto.corte !== "No aplica" && <span>Corte: {producto.corte}</span>}
 
                     {producto.talla && (
 

@@ -1,969 +1,570 @@
-const express = require('express')
 
+const express = require('express')
 const conexion = require('./db')
 
 const router = express.Router()
 
-
 /* =========================================================
-   FUNCIÓN: OBTENER O CREAR TALLA
+   VALIDACIONES
    ========================================================= */
 
-async function obtenerOCrearTalla(
-  conexionBD,
-  idTalla,
-  nombreTalla
-) {
+function enteroPositivo(valor, campo) {
+  const numero = Number(valor)
 
+  if (!Number.isSafeInteger(numero) || numero <= 0) {
+    throw new Error(`${campo} no válido.`)
+  }
+
+  return numero
+}
+
+function validarDatos(datos) {
+  const sku = String(datos.sku || '').trim().toUpperCase()
+  const stock = Number(datos.stock ?? 0)
+  const precio = Number(datos.precio_adicional ?? 0)
+
+  if (!sku || sku.length > 50) {
+    throw new Error('El SKU debe tener entre 1 y 50 caracteres.')
+  }
+
+  if (!Number.isSafeInteger(stock) || stock < 0 || stock > 2147483647) {
+    throw new Error('El stock debe ser un número entero no negativo.')
+  }
+
+  if (!Number.isFinite(precio) || precio < 0 || precio > 99999999.99) {
+    throw new Error('El precio adicional no es válido.')
+  }
+
+  return {
+    sku,
+    stock,
+    precio_adicional: precio
+  }
+}
+
+/* =========================================================
+   OBTENER O CREAR TALLA
+   ========================================================= */
+
+async function obtenerOCrearTalla(cliente, idTalla, nombreTalla) {
   if (idTalla) {
-
-    return Number(idTalla)
-
+    return enteroPositivo(idTalla, 'Talla')
   }
 
+  const nombre = String(nombreTalla || '').trim()
 
-  const nombre =
-    String(
-      nombreTalla || ''
-    ).trim()
-
-
-  if (!nombre) {
-
-    throw new Error(
-      'Indica una talla, medida u opción.'
-    )
-
+  if (!nombre || nombre.length > 20) {
+    throw new Error('Indica una talla válida.')
   }
 
-
-  const [existentes] =
-    await conexionBD.query(
-      `
-      SELECT
-        id_talla
-
-      FROM talla
-
-      WHERE
-        LOWER(nombre) = LOWER(?)
-
-      LIMIT 1
-      `,
-      [nombre]
-    )
-
-
-  if (
-    existentes.length > 0
-  ) {
-
-    return existentes[0].id_talla
-
-  }
-
-
-  const [resultado] =
-    await conexionBD.query(
-      `
-      INSERT INTO talla
-      (
-        nombre
-      )
-
-      VALUES
-      (?)
-      `,
-      [nombre]
-    )
-
+  const [resultado] = await cliente.query(
+    `INSERT INTO talla (nombre)
+     VALUES (?)
+     ON DUPLICATE KEY UPDATE
+       id_talla = LAST_INSERT_ID(id_talla)`,
+    [nombre]
+  )
 
   return resultado.insertId
-
 }
-
 
 /* =========================================================
-   FUNCIÓN: OBTENER O CREAR COLOR
+   OBTENER O CREAR COLOR
    ========================================================= */
 
-async function obtenerOCrearColor(
-  conexionBD,
-  idColor,
-  nombreColor
-) {
-
+async function obtenerOCrearColor(cliente, idColor, nombreColor) {
   if (idColor) {
-
-    return Number(idColor)
-
+    return enteroPositivo(idColor, 'Color')
   }
 
+  const nombre = String(nombreColor || '').trim()
 
-  const nombre =
-    String(
-      nombreColor || ''
-    ).trim()
-
-
-  if (!nombre) {
-
-    throw new Error(
-      'Indica un color.'
-    )
-
+  if (!nombre || nombre.length > 50) {
+    throw new Error('Indica un color válido.')
   }
 
-
-  const [existentes] =
-    await conexionBD.query(
-      `
-      SELECT
-        id_color
-
-      FROM color
-
-      WHERE
-        LOWER(nombre) = LOWER(?)
-
-      LIMIT 1
-      `,
-      [nombre]
-    )
-
-
-  if (
-    existentes.length > 0
-  ) {
-
-    return existentes[0].id_color
-
-  }
-
-
-  const [resultado] =
-    await conexionBD.query(
-      `
-      INSERT INTO color
-      (
-        nombre
-      )
-
-      VALUES
-      (?)
-      `,
-      [nombre]
-    )
-
+  const [resultado] = await cliente.query(
+    `INSERT INTO color (nombre)
+     VALUES (?)
+     ON DUPLICATE KEY UPDATE
+       id_color = LAST_INSERT_ID(id_color)`,
+    [nombre]
+  )
 
   return resultado.insertId
-
 }
-
 
 /* =========================================================
    OBTENER TODAS LAS VARIANTES
    ========================================================= */
 
-router.get(
-  '/variantes',
-  async (req, res) => {
+router.get('/variantes', async (req, res) => {
+  try {
+    const [variantes] = await conexion.query(`
+      SELECT
+        pv.id_variante,
+        pv.id_producto,
+        pv.id_publico,
+        pv.id_corte,
+        pv.id_talla,
+        pv.id_color,
+        pv.sku,
+        pv.stock,
+        pv.precio_adicional,
 
-    try {
+        p.nombre AS producto,
+        p.precio_base,
 
-      const [variantes] =
-        await conexion.query(
-          `
-          SELECT
-            pv.id_variante,
-            pv.id_producto,
-            pv.id_talla,
-            pv.id_color,
-            pv.sku,
-            pv.stock,
-            pv.precio_adicional,
+        pu.nombre AS publico,
+        co.nombre AS corte,
+        t.nombre AS talla,
+        c.nombre AS color,
+        c.codigo_hex
 
-            p.nombre AS producto,
-            p.precio_base,
+      FROM producto_variante pv
 
-            t.nombre AS talla,
-            c.nombre AS color
+      INNER JOIN producto p
+        ON p.id_producto = pv.id_producto
 
-          FROM producto_variante pv
+      INNER JOIN publico pu
+        ON pu.id_publico = pv.id_publico
 
-          INNER JOIN producto p
-            ON
-            p.id_producto =
-            pv.id_producto
+      INNER JOIN corte co
+        ON co.id_corte = pv.id_corte
 
-          LEFT JOIN talla t
-            ON
-            t.id_talla =
-            pv.id_talla
+      LEFT JOIN talla t
+        ON t.id_talla = pv.id_talla
 
-          LEFT JOIN color c
-            ON
-            c.id_color =
-            pv.id_color
+      LEFT JOIN color c
+        ON c.id_color = pv.id_color
 
-          ORDER BY
-            p.nombre,
-            pv.id_variante
-          `
-        )
+      ORDER BY
+        p.nombre,
+        pv.id_publico,
+        pv.id_corte,
+        pv.id_variante
+    `)
 
+    res.json(variantes)
 
-      res.json(
-        variantes
-      )
+  } catch (error) {
+    console.error('Error obteniendo variantes:', error)
 
-    } catch (error) {
-
-      console.error(
-        'Error obteniendo variantes:',
-        error
-      )
-
-
-      res
-        .status(500)
-        .json({
-
-          mensaje:
-            'No fue posible obtener las variantes.'
-
-        })
-
-    }
-
+    res.status(500).json({
+      mensaje: 'No fue posible obtener las variantes.'
+    })
   }
-)
-
+})
 
 /* =========================================================
-   OBTENER TALLAS
+   CATÁLOGOS
    ========================================================= */
 
-router.get(
-  '/tallas',
-  async (req, res) => {
+router.get('/tallas', async (req, res) => {
+  try {
+    const [datos] = await conexion.query(`
+      SELECT id_talla, nombre
+      FROM talla
+      ORDER BY id_talla
+    `)
 
-    try {
+    res.json(datos)
 
-      const [tallas] =
-        await conexion.query(
-          `
-          SELECT
-            id_talla,
-            nombre
-
-          FROM talla
-
-          ORDER BY
-            nombre
-          `
-        )
-
-
-      res.json(
-        tallas
-      )
-
-    } catch (error) {
-
-      console.error(
-        'Error obteniendo tallas:',
-        error
-      )
-
-
-      res
-        .status(500)
-        .json({
-
-          mensaje:
-            'No fue posible obtener las tallas.'
-
-        })
-
-    }
-
+  } catch (error) {
+    res.status(500).json({
+      mensaje: 'No fue posible obtener las tallas.'
+    })
   }
-)
+})
 
+router.get('/colores', async (req, res) => {
+  try {
+    const [datos] = await conexion.query(`
+      SELECT id_color, nombre, codigo_hex
+      FROM color
+      ORDER BY nombre
+    `)
+
+    res.json(datos)
+
+  } catch (error) {
+    res.status(500).json({
+      mensaje: 'No fue posible obtener los colores.'
+    })
+  }
+})
+
+router.get('/publicos', async (req, res) => {
+  try {
+    const [datos] = await conexion.query(`
+      SELECT id_publico, nombre
+      FROM publico
+      ORDER BY id_publico
+    `)
+
+    res.json(datos)
+
+  } catch (error) {
+    res.status(500).json({
+      mensaje: 'No fue posible obtener los públicos.'
+    })
+  }
+})
+
+router.get('/cortes', async (req, res) => {
+  try {
+    const [datos] = await conexion.query(`
+      SELECT id_corte, nombre
+      FROM corte
+      ORDER BY id_corte
+    `)
+
+    res.json(datos)
+
+  } catch (error) {
+    res.status(500).json({
+      mensaje: 'No fue posible obtener los cortes.'
+    })
+  }
+})
 
 /* =========================================================
-   OBTENER COLORES
+   PREPARAR ATRIBUTOS DE VARIANTE
    ========================================================= */
 
-router.get(
-  '/colores',
-  async (req, res) => {
+async function prepararAtributos(cliente, datos, anterior = {}) {
 
-    try {
+  const idPublico = enteroPositivo(
+    datos.id_publico ?? anterior.id_publico ?? 1,
+    'Público'
+  )
 
-      const [colores] =
-        await conexion.query(
-          `
-          SELECT
-            id_color,
-            nombre
+  const idCorte = enteroPositivo(
+    datos.id_corte ?? anterior.id_corte ?? 1,
+    'Corte'
+  )
 
-          FROM color
+  const idTalla = await obtenerOCrearTalla(
+    cliente,
+    datos.id_talla,
+    datos.talla
+  )
 
-          ORDER BY
-            nombre
-          `
-        )
+  const idColor = await obtenerOCrearColor(
+    cliente,
+    datos.id_color,
+    datos.color
+  )
 
-
-      res.json(
-        colores
-      )
-
-    } catch (error) {
-
-      console.error(
-        'Error obteniendo colores:',
-        error
-      )
-
-
-      res
-        .status(500)
-        .json({
-
-          mensaje:
-            'No fue posible obtener los colores.'
-
-        })
-
-    }
-
+  return {
+    idPublico,
+    idCorte,
+    idTalla,
+    idColor
   }
-)
-
+}
 
 /* =========================================================
-   AGREGAR VARIANTE
+   INSERTAR VARIANTE
    ========================================================= */
 
-router.post(
-  '/variantes',
-  async (req, res) => {
+async function insertarVariante(cliente, datos) {
+
+  const idProducto = enteroPositivo(
+    datos.id_producto,
+    'Producto'
+  )
+
+  const { sku, stock, precio_adicional } =
+    validarDatos(datos)
+
+  const atributos =
+    await prepararAtributos(cliente, datos)
+
+  const [resultado] = await cliente.query(`
+    INSERT INTO producto_variante (
+      id_producto,
+      id_publico,
+      id_corte,
+      id_talla,
+      id_color,
+      sku,
+      stock,
+      precio_adicional
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `, [
+    idProducto,
+    atributos.idPublico,
+    atributos.idCorte,
+    atributos.idTalla,
+    atributos.idColor,
+    sku,
+    stock,
+    precio_adicional
+  ])
+
+  return resultado.insertId
+}
+
+/* =========================================================
+   MANEJO DE ERRORES
+   ========================================================= */
+
+function responderError(res, error) {
+
+  console.error('Error de variantes:', error)
+
+  if (error.code === 'ER_DUP_ENTRY') {
+    return res.status(409).json({
+      mensaje:
+        'Ya existe una variante con ese SKU o combinación de características.'
+    })
+  }
+
+  if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+    return res.status(400).json({
+      mensaje:
+        'El producto o alguna de sus características no existe.'
+    })
+  }
+
+  if (error.code) {
+    return res.status(500).json({
+      mensaje: 'No fue posible guardar la variante.'
+    })
+  }
+
+  return res.status(400).json({
+    mensaje: error.message || 'No fue posible guardar la variante.'
+  })
+}
+
+/* =========================================================
+   AGREGAR UNA VARIANTE
+   ========================================================= */
+
+router.post('/variantes', async (req, res) => {
+
+  let cliente
+
+  try {
+    cliente = await conexion.getConnection()
+    await cliente.beginTransaction()
+
+    const idVariante = await insertarVariante(
+      cliente,
+      req.body
+    )
+
+    await cliente.commit()
+
+    res.status(201).json({
+      mensaje: 'Variante agregada correctamente.',
+      id_variante: idVariante
+    })
+
+  } catch (error) {
+    if (cliente) await cliente.rollback()
+
+    responderError(res, error)
+
+  } finally {
+    if (cliente) cliente.release()
+  }
+})
 
-    const cliente =
-      await conexion.getConnection()
+/* =========================================================
+   CREAR VARIANTES MASIVAMENTE
+   ========================================================= */
 
+router.post('/variantes/masivas', async (req, res) => {
 
-    try {
+  let cliente
 
-      const {
-        id_producto,
+  try {
+    const { id_producto, variantes } = req.body
 
-        id_talla,
-        talla,
-
-        id_color,
-        color,
-
-        sku,
-        stock,
-        precio_adicional
-      } = req.body
-
-
-      /* =====================================================
-         VALIDACIONES
-         ===================================================== */
-
-      if (!id_producto) {
-
-        return res
-          .status(400)
-          .json({
-
-            mensaje:
-              'No se recibió el producto.'
-
-          })
-
-      }
-
-
-      if (
-        !sku ||
-        !String(sku).trim()
-      ) {
-
-        return res
-          .status(400)
-          .json({
-
-            mensaje:
-              'El SKU es obligatorio.'
-
-          })
-
-      }
-
-
-      if (
-        Number(stock) < 0
-      ) {
-
-        return res
-          .status(400)
-          .json({
-
-            mensaje:
-              'El stock no puede ser negativo.'
-
-          })
-
-      }
-
-
-      await cliente.beginTransaction()
-
-
-      /* =====================================================
-         COMPROBAR QUE EL PRODUCTO EXISTA
-         ===================================================== */
-
-      const [productos] =
-        await cliente.query(
-          `
-          SELECT
-            id_producto
-
-          FROM producto
-
-          WHERE
-            id_producto = ?
-
-          LIMIT 1
-          `,
-          [
-            Number(id_producto)
-          ]
-        )
-
-
-      if (
-        productos.length === 0
-      ) {
-
-        throw new Error(
-          'El producto seleccionado no existe.'
-        )
-
-      }
-
-
-      /* =====================================================
-         COMPROBAR SKU
-         ===================================================== */
-
-      const skuLimpio =
-        String(sku)
-          .trim()
-          .toUpperCase()
-
-
-      const [skuExistente] =
-        await cliente.query(
-          `
-          SELECT
-            id_variante
-
-          FROM producto_variante
-
-          WHERE
-            UPPER(sku) = ?
-
-          LIMIT 1
-          `,
-          [skuLimpio]
-        )
-
-
-      if (
-        skuExistente.length > 0
-      ) {
-
-        throw new Error(
-          'Ya existe una variante con ese SKU.'
-        )
-
-      }
-
-
-      /* =====================================================
-         OBTENER / CREAR TALLA
-         ===================================================== */
-
-      const idTallaFinal =
-        await obtenerOCrearTalla(
-          cliente,
-          id_talla,
-          talla
-        )
-
-
-      /* =====================================================
-         OBTENER / CREAR COLOR
-         ===================================================== */
-
-      const idColorFinal =
-        await obtenerOCrearColor(
-          cliente,
-          id_color,
-          color
-        )
-
-
-      /* =====================================================
-         EVITAR MISMA COMBINACIÓN
-         ===================================================== */
-
-      const [combinacionExistente] =
-        await cliente.query(
-          `
-          SELECT
-            id_variante
-
-          FROM producto_variante
-
-          WHERE
-            id_producto = ?
-
-            AND id_talla = ?
-
-            AND id_color = ?
-
-          LIMIT 1
-          `,
-          [
-            Number(id_producto),
-            idTallaFinal,
-            idColorFinal
-          ]
-        )
-
-
-      if (
-        combinacionExistente.length >
-        0
-      ) {
-
-        throw new Error(
-          'Este producto ya tiene una variante con esa talla/opción y color.'
-        )
-
-      }
-
-
-      /* =====================================================
-         INSERTAR VARIANTE
-         ===================================================== */
-
-      const [resultado] =
-        await cliente.query(
-          `
-          INSERT INTO producto_variante
-          (
-            id_producto,
-            id_talla,
-            id_color,
-            sku,
-            stock,
-            precio_adicional
-          )
-
-          VALUES
-          (?, ?, ?, ?, ?, ?)
-          `,
-          [
-            Number(id_producto),
-
-            idTallaFinal,
-
-            idColorFinal,
-
-            skuLimpio,
-
-            Number(
-              stock || 0
-            ),
-
-            Number(
-              precio_adicional || 0
-            )
-          ]
-        )
-
-
-      await cliente.commit()
-
-
-      res
-        .status(201)
-        .json({
-
-          mensaje:
-            'Variante agregada correctamente.',
-
-          id_variante:
-            resultado.insertId
-
-        })
-
-    } catch (error) {
-
-      await cliente.rollback()
-
-
-      console.error(
-        'Error agregando variante:',
-        error
+    if (
+      !Array.isArray(variantes) ||
+      variantes.length === 0 ||
+      variantes.length > 200
+    ) {
+      throw new Error(
+        'Debes proporcionar entre 1 y 200 variantes.'
       )
-
-
-      res
-        .status(400)
-        .json({
-
-          mensaje:
-            error.message ||
-            'No fue posible agregar la variante.'
-
-        })
-
-    } finally {
-
-      cliente.release()
-
     }
 
-  }
-)
+    cliente = await conexion.getConnection()
+    await cliente.beginTransaction()
 
+    const ids = []
+
+    for (const variante of variantes) {
+
+      const id = await insertarVariante(cliente, {
+        ...variante,
+        id_producto
+      })
+
+      ids.push(id)
+    }
+
+    await cliente.commit()
+
+    res.status(201).json({
+      mensaje: `${ids.length} variantes creadas correctamente.`,
+      cantidad: ids.length,
+      ids
+    })
+
+  } catch (error) {
+    if (cliente) await cliente.rollback()
+
+    responderError(res, error)
+
+  } finally {
+    if (cliente) cliente.release()
+  }
+})
 
 /* =========================================================
    EDITAR VARIANTE
    ========================================================= */
 
-router.put(
-  '/variantes/:id',
-  async (req, res) => {
+router.put('/variantes/:id', async (req, res) => {
 
-    const cliente =
-      await conexion.getConnection()
+  let cliente
 
+  try {
+    const idVariante = enteroPositivo(
+      req.params.id,
+      'Variante'
+    )
 
-    try {
+    cliente = await conexion.getConnection()
+    await cliente.beginTransaction()
 
-      const idVariante =
-        Number(
-          req.params.id
-        )
+    const [existentes] = await cliente.query(`
+      SELECT *
+      FROM producto_variante
+      WHERE id_variante = ?
+      FOR UPDATE
+    `, [idVariante])
 
-
-      const {
-        id_talla,
-        talla,
-
-        id_color,
-        color,
-
-        sku,
-        stock,
-        precio_adicional
-      } = req.body
-
-
-      if (!idVariante) {
-
-        return res
-          .status(400)
-          .json({
-
-            mensaje:
-              'La variante no es válida.'
-
-          })
-
-      }
-
-
-      await cliente.beginTransaction()
-
-
-      const idTallaFinal =
-        await obtenerOCrearTalla(
-          cliente,
-          id_talla,
-          talla
-        )
-
-
-      const idColorFinal =
-        await obtenerOCrearColor(
-          cliente,
-          id_color,
-          color
-        )
-
-
-      const skuLimpio =
-        String(
-          sku || ''
-        )
-          .trim()
-          .toUpperCase()
-
-
-      if (!skuLimpio) {
-
-        throw new Error(
-          'El SKU es obligatorio.'
-        )
-
-      }
-
-
-      /* =====================================================
-         COMPROBAR SKU
-         ===================================================== */
-
-      const [skuExistente] =
-        await cliente.query(
-          `
-          SELECT
-            id_variante
-
-          FROM producto_variante
-
-          WHERE
-            UPPER(sku) = ?
-
-            AND id_variante <> ?
-
-          LIMIT 1
-          `,
-          [
-            skuLimpio,
-            idVariante
-          ]
-        )
-
-
-      if (
-        skuExistente.length > 0
-      ) {
-
-        throw new Error(
-          'Ya existe otra variante con ese SKU.'
-        )
-
-      }
-
-
-      /* =====================================================
-         ACTUALIZAR
-         ===================================================== */
-
-      const [resultado] =
-        await cliente.query(
-          `
-          UPDATE producto_variante
-
-          SET
-            id_talla = ?,
-            id_color = ?,
-            sku = ?,
-            stock = ?,
-            precio_adicional = ?
-
-          WHERE
-            id_variante = ?
-          `,
-          [
-            idTallaFinal,
-            idColorFinal,
-            skuLimpio,
-
-            Number(
-              stock || 0
-            ),
-
-            Number(
-              precio_adicional || 0
-            ),
-
-            idVariante
-          ]
-        )
-
-
-      if (
-        resultado.affectedRows === 0
-      ) {
-
-        throw new Error(
-          'La variante no existe.'
-        )
-
-      }
-
-
-      await cliente.commit()
-
-
-      res.json({
-
-        mensaje:
-          'Variante actualizada correctamente.'
-
-      })
-
-    } catch (error) {
-
+    if (existentes.length === 0) {
       await cliente.rollback()
 
-
-      console.error(
-        'Error editando variante:',
-        error
-      )
-
-
-      res
-        .status(400)
-        .json({
-
-          mensaje:
-            error.message ||
-            'No fue posible actualizar la variante.'
-
-        })
-
-    } finally {
-
-      cliente.release()
-
+      return res.status(404).json({
+        mensaje: 'La variante no existe.'
+      })
     }
 
-  }
-)
+    const anterior = existentes[0]
 
+    const { sku, stock, precio_adicional } =
+      validarDatos({
+        ...anterior,
+        ...req.body
+      })
+
+    const atributos = await prepararAtributos(
+      cliente,
+      {
+        ...req.body,
+        id_talla:
+          req.body.id_talla ??
+          (req.body.talla ? null : anterior.id_talla),
+        id_color:
+          req.body.id_color ??
+          (req.body.color ? null : anterior.id_color)
+      },
+      anterior
+    )
+
+    await cliente.query(`
+      UPDATE producto_variante
+      SET
+        id_publico = ?,
+        id_corte = ?,
+        id_talla = ?,
+        id_color = ?,
+        sku = ?,
+        stock = ?,
+        precio_adicional = ?
+      WHERE id_variante = ?
+    `, [
+      atributos.idPublico,
+      atributos.idCorte,
+      atributos.idTalla,
+      atributos.idColor,
+      sku,
+      stock,
+      precio_adicional,
+      idVariante
+    ])
+
+    await cliente.commit()
+
+    res.json({
+      mensaje: 'Variante actualizada correctamente.'
+    })
+
+  } catch (error) {
+    if (cliente) await cliente.rollback()
+
+    responderError(res, error)
+
+  } finally {
+    if (cliente) cliente.release()
+  }
+})
 
 /* =========================================================
    ACTUALIZAR STOCK
    ========================================================= */
 
-router.patch(
-  '/variantes/:id/stock',
-  async (req, res) => {
+router.patch('/variantes/:id/stock', async (req, res) => {
+  try {
+    const idVariante = enteroPositivo(
+      req.params.id,
+      'Variante'
+    )
 
-    try {
+    const stock = Number(req.body.stock)
 
-      const idVariante =
-        Number(
-          req.params.id
-        )
-
-
-      const stock =
-        Number(
-          req.body.stock
-        )
-
-
-      if (
-        !idVariante ||
-        Number.isNaN(stock) ||
-        stock < 0
-      ) {
-
-        return res
-          .status(400)
-          .json({
-
-            mensaje:
-              'El stock indicado no es válido.'
-
-          })
-
-      }
-
-
-      const [resultado] =
-        await conexion.query(
-          `
-          UPDATE producto_variante
-
-          SET
-            stock = ?
-
-          WHERE
-            id_variante = ?
-          `,
-          [
-            stock,
-            idVariante
-          ]
-        )
-
-
-      if (
-        resultado.affectedRows === 0
-      ) {
-
-        return res
-          .status(404)
-          .json({
-
-            mensaje:
-              'La variante no existe.'
-
-          })
-
-      }
-
-
-      res.json({
-
-        mensaje:
-          'Stock actualizado correctamente.',
-
-        stock:
-          stock
-
+    if (
+      req.body.stock == null ||
+      req.body.stock === '' ||
+      !Number.isSafeInteger(stock) ||
+      stock < 0 ||
+      stock > 2147483647
+    ) {
+      return res.status(400).json({
+        mensaje: 'El stock indicado no es válido.'
       })
-
-    } catch (error) {
-
-      console.error(
-        'Error actualizando stock:',
-        error
-      )
-
-
-      res
-        .status(500)
-        .json({
-
-          mensaje:
-            'No fue posible actualizar el stock.'
-
-        })
-
     }
 
-  }
-)
+    const [resultado] = await conexion.query(`
+      UPDATE producto_variante
+      SET stock = ?
+      WHERE id_variante = ?
+    `, [stock, idVariante])
 
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({
+        mensaje: 'La variante no existe.'
+      })
+    }
+
+    res.json({
+      mensaje: 'Stock actualizado correctamente.',
+      stock
+    })
+
+  } catch (error) {
+    responderError(res, error)
+  }
+})
 
 module.exports = router

@@ -1,78 +1,37 @@
-import {
-  usarCarrito
-} from '../../contexto/CarritoContexto.jsx' // Importa el carrito.
+import { usarCarrito } from '../../contexto/CarritoContexto.jsx'
+import { usarTema } from '../../contexto/TemaContexto.jsx'
+import { usarSesion } from '../../contexto/SesionContexto.jsx'
 
-import {
-  usarTema
-} from '../../contexto/TemaContexto.jsx' // Importa el tema.
+function Encabezado({ cambiarVentana }) {
 
-import {
-  usarSesion
-} from '../../contexto/SesionContexto.jsx' // Importa la sesión.
+  const { cantidadCarrito } = usarCarrito()
+  const { modoOscuro, cambiarTema } = usarTema()
+  const { usuarioActivo, cerrarSesion } = usarSesion()
 
-
-function Encabezado({
-  cambiarVentana
-}) { // Crea el encabezado principal.
-
-  const {
-    cantidadCarrito
-  } = usarCarrito() // Obtiene la cantidad del carrito.
-
-
-  const {
-    modoOscuro,
-    cambiarTema
-  } = usarTema() // Obtiene el tema.
-
-
-  const {
-    usuarioActivo,
-    cerrarSesion
-  } = usarSesion() // Obtiene el usuario conectado.
-
-
-  function salir() { // Cierra la sesión y regresa al inicio.
-
+  function salir() {
     cerrarSesion()
-
     cambiarVentana('inicio')
-
   }
 
-
   return (
-
     <header className="encabezado">
 
-
-      {/* ==================== BARRA SUPERIOR ==================== */}
+      {/* BARRA SUPERIOR */}
 
       <div className="barra-superior-encabezado">
-
-
-        {/* USUARIO ACTIVO */}
 
         <div className="zona-usuario-encabezado">
 
           {usuarioActivo && (
-
             <>
-
               <div className="icono-usuario">
-
                 {usuarioActivo.nombre
                   ?.charAt(0)
                   .toUpperCase()}
-
               </div>
 
-
               <div className="datos-usuario-encabezado">
-
-                <span>
-                  SESIÓN INICIADA
-                </span>
+                <span>SESIÓN INICIADA</span>
 
                 <strong>
                   {usuarioActivo.nombre}{' '}
@@ -82,9 +41,7 @@ function Encabezado({
                 <small>
                   {usuarioActivo.rol}
                 </small>
-
               </div>
-
 
               <button
                 className="boton-cerrar-sesion-cliente"
@@ -93,15 +50,10 @@ function Encabezado({
               >
                 CERRAR SESIÓN
               </button>
-
             </>
-
           )}
 
         </div>
-
-
-        {/* MODO OSCURO */}
 
         <button
           className="boton-tema"
@@ -115,8 +67,7 @@ function Encabezado({
 
       </div>
 
-
-      {/* ==================== LOGO ==================== */}
+      {/* LOGO */}
 
       <img
         src="/imagenes/logo_pcolor.png"
@@ -124,77 +75,80 @@ function Encabezado({
         className="logo"
       />
 
-
-      {/* ==================== MENÚ ==================== */}
+      {/* MENÚ PRINCIPAL */}
 
       <nav className="menu">
 
         <button
           type="button"
-          onClick={() =>
-            cambiarVentana('inicio')
-          }
+          onClick={() => cambiarVentana('inicio')}
         >
           INICIO
         </button>
 
-
         <button
           type="button"
-          onClick={() =>
-            cambiarVentana('catalogo')
-          }
+          onClick={() => cambiarVentana('catalogo')}
         >
           CATÁLOGO
         </button>
 
-
         <button
           type="button"
-          onClick={() =>
-            cambiarVentana('personalizacion')
-          }
+          onClick={() => cambiarVentana('personalizacion')}
         >
           PERSONALIZACIÓN
         </button>
 
-
         <button
           type="button"
-          onClick={() =>
-            cambiarVentana('carrito')
-          }
+          onClick={() => cambiarVentana('carrito')}
         >
           CARRITO ({cantidadCarrito})
         </button>
 
+        {/* Opciones para usuarios registrados */}
 
-        <button
-          type="button"
-          onClick={() =>
-            cambiarVentana('misPedidos')
-          }
-        >
-          MIS PEDIDOS
-        </button>
+        {usuarioActivo && (
+          <button
+            type="button"
+            onClick={() => cambiarVentana('misPedidos')}
+          >
+            MIS PEDIDOS
+          </button>
+        )}
 
+        {/* Opciones exclusivas para invitados */}
 
-        <button
-          type="button"
-          onClick={() =>
-            cambiarVentana('inicioSesion')
-          }
-        >
-          INICIAR SESIÓN
-        </button>
+        {!usuarioActivo && (
+          <>
+            <button
+              type="button"
+              onClick={() => cambiarVentana('inicioSesion')}
+            >
+              INICIAR SESIÓN
+            </button>
+
+            <button
+              type="button"
+              onClick={() => cambiarVentana('pedidoInvitado')}
+            >
+              PEDIDO INVITADO
+            </button>
+
+            <button
+              type="button"
+              onClick={() => cambiarVentana('seguimientoInvitado')}
+            >
+              SEGUIR PEDIDO
+            </button>
+          </>
+        )}
 
       </nav>
 
     </header>
-
   )
-
 }
-
 
 export default Encabezado

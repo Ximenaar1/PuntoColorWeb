@@ -1,0 +1,238 @@
+/* ============================================
+   ESTILOS PARA PEDIDOS COMO INVITADO
+   COMPATIBLE CON MODO OSCURO Y MODO CLARO
+   ============================================ */
+
+/* ============================================
+   1. CONTENEDOR PRINCIPAL
+   ============================================ */
+
+.invitado-contenedor {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 40px 16px 70px;
+}
+
+/* ============================================
+   2. TARJETA PRINCIPAL
+   Se fuerza color claro para que siempre
+   se vea bien aunque cambie el tema general.
+   ============================================ */
+
+.invitado-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: #24232e;
+  color: #f5f5f7;
+  padding: 28px;
+  border: 1px solid #656079;
+  border-radius: 18px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+/* ============================================
+   3. TÍTULOS Y TEXTOS
+   ============================================ */
+
+.invitado-tarjeta h1,
+.invitado-tarjeta h2,
+.invitado-tarjeta h3 {
+  color: #ffffff;
+  margin: 0;
+}
+
+.invitado-tarjeta h1 {
+  font-size: clamp(26px, 4vw, 36px);
+}
+
+.invitado-tarjeta p {
+  color: #f0f0f5;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.invitado-tarjeta small {
+  color: #d8d6e2;
+}
+
+.invitado-tarjeta strong {
+  color: #ffffff;
+}
+
+/* ============================================
+   4. ETIQUETAS
+   ============================================ */
+
+.invitado-tarjeta label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* ============================================
+   5. INPUTS Y SELECTS
+   Fondo claro con texto oscuro para contraste.
+   ============================================ */
+
+.invitado-tarjeta input,
+.invitado-tarjeta select,
+.invitado-tarjeta textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #8b8695;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #17151e;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.invitado-tarjeta input::placeholder,
+.invitado-tarjeta textarea::placeholder {
+  color: #6c6877;
+}
+
+.invitado-tarjeta option {
+  color: #17151e;
+  background: #ffffff;
+}
+
+/* ============================================
+   6. BOTONES
+   ============================================ */
+
+.invitado-tarjeta button {
+  align-self: flex-start;
+  background: #cf0059;
+  color: #ffffff;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.invitado-tarjeta button:hover {
+  background: #e10063;
+}
+
+.invitado-tarjeta button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* ============================================
+   7. BLOQUE DE CADA PLAYERA
+   ============================================ */
+
+.invitado-item {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #82708c;
+  border-radius: 12px;
+  color: #f4f4f8;
+}
+
+.invitado-item legend {
+  padding: 0 8px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* ============================================
+   8. CÓDIGO DE SEGUIMIENTO
+   ============================================ */
+
+.invitado-codigo {
+  display: block;
+  word-break: break-all;
+  font-family: monospace;
+  font-size: 15px;
+  color: #ffffff;
+  background: #1d1b25;
+  padding: 14px;
+  border: 1px dashed #cc4181;
+  border-radius: 8px;
+}
+
+/* ============================================
+   9. MENSAJES DE ERROR
+   ============================================ */
+
+.invitado-error {
+  color: #ff8fa9 !important;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+/* ============================================
+   10. RESULTADO DE CONSULTA
+   ============================================ */
+
+.invitado-resultado {
+  border-top: 1px solid #82708c;
+  padding-top: 16px;
+  color: #f5f5f7;
+}
+
+.invitado-resultado p {
+  color: #f5f5f7;
+}
+
+/* ============================================
+   11. COMPATIBILIDAD EXTRA PARA MODO CLARO
+   Aunque el sistema cambie colores globales,
+   este bloque mantiene legible el módulo.
+   ============================================ */
+
+.modo-claro .invitado-tarjeta,
+body.modo-claro .invitado-tarjeta,
+.tema-claro .invitado-tarjeta,
+body.tema-claro .invitado-tarjeta {
+  background: #24232e;
+  color: #f5f5f7;
+}
+
+.modo-claro .invitado-tarjeta h1,
+.modo-claro .invitado-tarjeta h2,
+.modo-claro .invitado-tarjeta h3,
+.modo-claro .invitado-tarjeta p,
+.modo-claro .invitado-tarjeta label,
+.modo-claro .invitado-tarjeta small,
+body.modo-claro .invitado-tarjeta h1,
+body.modo-claro .invitado-tarjeta h2,
+body.modo-claro .invitado-tarjeta h3,
+body.modo-claro .invitado-tarjeta p,
+body.modo-claro .invitado-tarjeta label,
+body.modo-claro .invitado-tarjeta small,
+.tema-claro .invitado-tarjeta h1,
+.tema-claro .invitado-tarjeta h2,
+.tema-claro .invitado-tarjeta h3,
+.tema-claro .invitado-tarjeta p,
+.tema-claro .invitado-tarjeta label,
+.tema-claro .invitado-tarjeta small,
+body.tema-claro .invitado-tarjeta h1,
+body.tema-claro .invitado-tarjeta h2,
+body.tema-claro .invitado-tarjeta h3,
+body.tema-claro .invitado-tarjeta p,
+body.tema-claro .invitado-tarjeta label,
+body.tema-claro .invitado-tarjeta small {
+  color: #f5f5f7;
+}
+
+/* ============================================
+   12. RESPONSIVE
+   ============================================ */
+
+@media (max-width: 600px) {
+  .invitado-tarjeta {
+    padding: 18px;
+  }
+}

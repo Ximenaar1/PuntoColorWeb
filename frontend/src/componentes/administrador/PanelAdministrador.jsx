@@ -50,7 +50,11 @@ function PanelAdministrador({
           <section className="tarjetas-panel-administrador">
 
 
-            <article className="tarjeta-panel-administrador">
+            <button
+              type="button"
+              className="tarjeta-panel-administrador"
+              onClick={() => cambiarVentana('productosAdmin')}
+            >
 
               <span>
                 PRODUCTOS
@@ -64,10 +68,14 @@ function PanelAdministrador({
                 Agrega, modifica y administra los productos disponibles.
               </p>
 
-            </article>
+            </button>
 
 
-            <article className="tarjeta-panel-administrador">
+            <button
+              type="button"
+              className="tarjeta-panel-administrador"
+              onClick={() => cambiarVentana('inventarioAdmin')}
+            >
 
               <span>
                 INVENTARIO
@@ -81,10 +89,14 @@ function PanelAdministrador({
                 Consulta y actualiza el stock de cada variante.
               </p>
 
-            </article>
+            </button>
 
 
-            <article className="tarjeta-panel-administrador">
+            <button
+              type="button"
+              className="tarjeta-panel-administrador"
+              onClick={() => cambiarVentana('pedidosAdmin')}
+            >
 
               <span>
                 PEDIDOS
@@ -98,10 +110,14 @@ function PanelAdministrador({
                 Consulta los pedidos realizados por los clientes.
               </p>
 
-            </article>
+            </button>
 
 
-            <article className="tarjeta-panel-administrador">
+            <button
+              type="button"
+              className="tarjeta-panel-administrador"
+              onClick={() => cambiarVentana('pagosAdmin')}
+            >
 
               <span>
                 PAGOS
@@ -115,10 +131,14 @@ function PanelAdministrador({
                 Administra los pagos relacionados con los pedidos.
               </p>
 
-            </article>
+            </button>
 
 
-            <article className="tarjeta-panel-administrador">
+            <button
+              type="button"
+              className="tarjeta-panel-administrador"
+              onClick={() => cambiarVentana('usuariosAdmin')}
+            >
 
               <span>
                 USUARIOS
@@ -132,10 +152,14 @@ function PanelAdministrador({
                 Consulta y administra las cuentas registradas.
               </p>
 
-            </article>
+            </button>
 
 
-            <article className="tarjeta-panel-administrador">
+            <button
+              type="button"
+              className="tarjeta-panel-administrador"
+              onClick={() => cambiarVentana('categoriasAdmin')}
+            >
 
               <span>
                 CATEGORÍAS
@@ -149,7 +173,7 @@ function PanelAdministrador({
                 Organiza los productos por categorías.
               </p>
 
-            </article>
+            </button>
 
           </section>
 

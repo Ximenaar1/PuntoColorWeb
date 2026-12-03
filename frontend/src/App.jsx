@@ -52,6 +52,9 @@ import {
 } from './contexto/SesionContexto.jsx'
 
 
+import PedidoInvitado from './componentes/cliente/PedidoInvitado.jsx'
+import SeguimientoInvitado from './componentes/cliente/SeguimientoInvitado.jsx'
+
 function App() {
 
   const [ventana, cambiarVentana] =
@@ -202,6 +205,18 @@ function App() {
 
   }, [])
 
+
+  useEffect(() => {
+  if (
+    usuarioActivo &&
+    (
+      ventana === 'pedidoInvitado' ||
+      ventana === 'seguimientoInvitado'
+    )
+  ) {
+    cambiarVentana('inicio')
+  }
+}, [usuarioActivo, ventana])
 
   function cerrarSesionAdministrador() {
 
@@ -429,6 +444,16 @@ function App() {
           datosEntrega={datosEntrega}
           cargarVariantes={cargarVariantes}
         />
+      )}
+
+      {/* Pedidos exclusivos para clientes invitados */}
+
+        {ventana === 'pedidoInvitado' && !usuarioActivo && (
+          <PedidoInvitado cambiarVentana={cambiarVentana} />
+      )}
+
+      {ventana === 'seguimientoInvitado' && !usuarioActivo && (
+        <SeguimientoInvitado cambiarVentana={cambiarVentana} />
       )}
 
     </>

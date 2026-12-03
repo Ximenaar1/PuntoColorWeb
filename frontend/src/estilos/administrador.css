@@ -1492,3 +1492,46 @@ body.modo-oscuro .campo-existencia {
   }
 
 }
+
+/* =========================================================
+   TARJETAS DEL PANEL: BOTONES Y CONTRASTE POR TEMA
+   ========================================================= */
+
+/* Se mantienen la cuadrícula y los estilos existentes del panel. */
+.tarjetas-panel-administrador .tarjeta-panel-administrador {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  color: #252530;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.tarjetas-panel-administrador .tarjeta-panel-administrador:hover {
+  transform: translateY(-3px);
+  border-color: #e6005c;
+  box-shadow: 0 12px 28px rgba(230, 0, 92, .12);
+}
+
+.tarjetas-panel-administrador .tarjeta-panel-administrador:focus-visible {
+  outline: 3px solid #e6005c;
+  outline-offset: 3px;
+}
+
+body.modo-oscuro .tarjetas-panel-administrador .tarjeta-panel-administrador {
+  color: #fff;
+}
+
+body.modo-oscuro .tarjetas-panel-administrador .tarjeta-panel-administrador strong {
+  color: #fff;
+}
+
+body.modo-oscuro .tarjetas-panel-administrador .tarjeta-panel-administrador p {
+  color: #d4d6df;
+}
+
+body.modo-oscuro .tarjetas-panel-administrador .tarjeta-panel-administrador:hover {
+  border-color: #ff3b82;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .25);
+}
