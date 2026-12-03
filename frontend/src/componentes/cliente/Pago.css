@@ -405,11 +405,11 @@
    ============================================ */
 
 /* Encabezado sobre el fondo oscuro */
-.pagina-pago .encabezado-pago h1 {
+body.modo-oscuro .pagina-pago .encabezado-pago h1 {
   color: #ffffff !important;
 }
 
-.pagina-pago .encabezado-pago p {
+body.modo-oscuro .pagina-pago .encabezado-pago p {
   color: #e5e7eb !important;
 }
 
@@ -459,11 +459,11 @@
 }
 
 /* Aviso de pago: conservar fondo oscuro */
-.pagina-pago .aviso-pago p {
+body.modo-oscuro .pagina-pago .aviso-pago p {
   color: #f3f4f6 !important;
 }
 
-.pagina-pago .aviso-pago strong {
+body.modo-oscuro .pagina-pago .aviso-pago strong {
   color: #ff4d88 !important;
 }
 
