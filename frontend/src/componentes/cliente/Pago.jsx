@@ -400,8 +400,8 @@ function Pago({
           datosEntrega?.fechaRequerida ||
           null,
 
-        observaciones:
-          `Método de pago seleccionado: ${metodoElegido}`,
+        metodo_pago:
+          metodoElegido,
 
         detalles:
           detalles

@@ -1353,7 +1353,7 @@ app.post(
         fecha_requerida,
         tipo_entrega,
         direccion_entrega,
-        observaciones,
+        metodo_pago,
         detalles
       } = req.body
 
@@ -1433,6 +1433,70 @@ app.post(
           })
 
       }
+
+
+      /* ================= VALIDAR MÉTODO DE PAGO ================= */
+
+      /*
+        Métodos aceptados para pedidos de clientes registrados.
+        El efectivo solo se acepta al recoger en el local.
+      */
+
+      const METODOS_PAGO_VALIDOS = [
+        'Transferencia',
+        'Depósito',
+        'Efectivo'
+      ]
+
+
+      const metodoPago =
+        String(
+          metodo_pago || ''
+        )
+          .trim()
+          .normalize('NFC')
+
+
+      if (
+        !METODOS_PAGO_VALIDOS.includes(metodoPago)
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'Selecciona un método de pago válido (Transferencia, Depósito o Efectivo).'
+
+          })
+
+      }
+
+
+      if (
+        metodoPago === 'Efectivo' &&
+        tipoEntrega === 'envio'
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'El pago en efectivo solo está disponible para recoger en el local.'
+
+          })
+
+      }
+
+
+      /*
+        Sin cambiar el esquema: el método se guarda
+        en observaciones con un texto armado por el servidor.
+      */
+
+      const observacionesPedido =
+        `Método de pago seleccionado: ${metodoPago}`
 
 
       await cliente.beginTransaction()
@@ -1646,7 +1710,7 @@ app.post(
             fecha_requerida || null,
             tipoEntrega,
             direccionEntrega,
-            observaciones || null
+            observacionesPedido
           ]
         )
 
