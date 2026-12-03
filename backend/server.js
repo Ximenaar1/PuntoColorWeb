@@ -11,6 +11,8 @@ const bcrypt = require('bcryptjs')
 require('dotenv').config()
 
 const conexion = require('./db')
+const path = require('node:path')
+const { autenticar } = require('./sesionFirmada')
 const { crearToken } = require('./sesionFirmada')
 const pedidosRegistradosPersonalizados = require('./PedidosRegistradosPersonalizadosRoutes')
 
@@ -45,8 +47,6 @@ const PUERTO =
 app.use(cors())
 
 app.use(express.json())
-
-app.use('/api', require('./seguridadRoutes'))
 
 app.use('/api', pedidosInvitadosRoutes)
 app.use('/api', pedidosRegistradosPersonalizados)
@@ -1492,8 +1492,8 @@ app.post(
 
 
         if (
-          !Number.isSafeInteger(idVariante) || idVariante < 1 ||
-          !Number.isSafeInteger(cantidad) ||
+          !idVariante ||
+          !cantidad ||
           cantidad <= 0
         ) {
 
@@ -1583,7 +1583,7 @@ app.post(
         if (
           Number(
             variante.stock
-          ) < cantidad + detallesPreparados.filter(d => d.id_variante === idVariante).reduce((s,d) => s + d.cantidad, 0)
+          ) < cantidad
         ) {
 
           throw new Error(
@@ -2106,8 +2106,6 @@ app.get(
             dp.subtotal,
 
             p.nombre AS producto,
-            (SELECT nombre FROM publico WHERE id_publico=pv.id_publico) AS publico,
-            (SELECT nombre FROM corte WHERE id_corte=pv.id_corte) AS corte,
 
             t.nombre AS talla,
 
@@ -2144,13 +2142,6 @@ app.get(
         )
 
 
-      if (req.usuarioActual.rol !== 'Administrador' && Number(pedidos[0].id_usuario) !== req.idUsuario) {
-        return res.status(403).json({ mensaje: 'No puedes consultar este pedido.' })
-      }
-
-      const [disenos] = req.usuarioActual.rol === 'Administrador' ? await conexion.query(`SELECT d.id_diseno,d.id_detalle,d.posicion FROM diseno_pedido d JOIN detalle_pedido dp ON dp.id_detalle=d.id_detalle WHERE dp.id_pedido=?`, [idPedido]) : [[]]
-      for (const detalle of detalles) detalle.disenos = disenos.filter(d => d.id_detalle === detalle.id_detalle)
-
       res.json({
 
         pedido:
@@ -2178,6 +2169,80 @@ app.get(
   }
 )
 
+
+/* =========================================================
+   DISEÑOS PRIVADOS PARA ADMINISTRADORES
+   Solo se entregan archivos a usuarios autenticados con rol
+   Administrador. No exponer archivos_privados con express.static.
+   ========================================================= */
+async function exigirAdministrador(req, res, next) {
+  try {
+    const [usuarios] = await conexion.query(`
+      SELECT u.id_usuario FROM usuario u
+      INNER JOIN rol r ON r.id_rol = u.id_rol
+      WHERE u.id_usuario = ? AND u.activo = 1 AND r.nombre = 'Administrador'
+      LIMIT 1
+    `, [req.idUsuario])
+    if (!usuarios.length) return res.status(403).json({ mensaje: 'Acceso exclusivo para administradores.' })
+    next()
+  } catch (error) {
+    console.error('Error al validar administrador:', error)
+    res.status(500).json({ mensaje: 'No fue posible validar permisos.' })
+  }
+}
+
+app.get('/api/admin/pedidos/:id/disenos', autenticar, exigirAdministrador, async (req, res) => {
+  const idPedido = Number(req.params.id)
+  if (!Number.isSafeInteger(idPedido) || idPedido < 1) {
+    return res.status(400).json({ mensaje: 'Pedido inválido.' })
+  }
+  try {
+    const [disenos] = await conexion.query(`
+      SELECT d.id_diseno, d.id_detalle, d.posicion
+      FROM diseno_pedido d
+      INNER JOIN detalle_pedido dp ON dp.id_detalle = d.id_detalle
+      WHERE dp.id_pedido = ?
+      ORDER BY d.id_detalle, d.posicion
+    `, [idPedido])
+    res.json(disenos)
+  } catch (error) {
+    console.error('Error al consultar diseños:', error)
+    res.status(500).json({ mensaje: 'No fue posible consultar los diseños.' })
+  }
+})
+
+app.get('/api/admin/pedidos/:id/disenos/:idDiseno/archivo', autenticar, exigirAdministrador, async (req, res) => {
+  const idPedido = Number(req.params.id)
+  const idDiseno = Number(req.params.idDiseno)
+  if (![idPedido, idDiseno].every(id => Number.isSafeInteger(id) && id > 0)) {
+    return res.status(400).json({ mensaje: 'Identificador inválido.' })
+  }
+  try {
+    const [archivos] = await conexion.query(`
+      SELECT d.archivo FROM diseno_pedido d
+      INNER JOIN detalle_pedido dp ON dp.id_detalle = d.id_detalle
+      WHERE dp.id_pedido = ? AND d.id_diseno = ?
+      LIMIT 1
+    `, [idPedido, idDiseno])
+    if (!archivos.length) return res.status(404).json({ mensaje: 'Diseño no encontrado.' })
+
+    // Únicamente archivos con el formato que genera el sistema al subirlos.
+    const rutaRelativa = String(archivos[0].archivo).replace(/\\/g, '/')
+    const patron = new RegExp(`^pedidos/${idPedido}/([a-f0-9-]{36}\\.(?:png|jpg|webp))$`, 'i')
+    const coincide = patron.exec(rutaRelativa)
+    if (!coincide) return res.status(404).json({ mensaje: 'Ruta de diseño no válida.' })
+
+    const archivo = path.join(__dirname, 'archivos_privados', 'pedidos', String(idPedido), coincide[1])
+    res.set('Cache-Control', 'no-store')
+    res.set('X-Content-Type-Options', 'nosniff')
+    res.sendFile(archivo, error => {
+      if (error && !res.headersSent) res.status(error.statusCode || 404).json({ mensaje: 'Archivo no disponible.' })
+    })
+  } catch (error) {
+    console.error('Error al entregar diseño:', error)
+    if (!res.headersSent) res.status(500).json({ mensaje: 'No fue posible abrir el diseño.' })
+  }
+})
 
 /* =========================================================
    RUTA NO ENCONTRADA

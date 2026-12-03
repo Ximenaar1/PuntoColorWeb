@@ -10,15 +10,17 @@ async function hacerPeticion(
   opciones = {}
 ) {
 
-  const token = sessionStorage.getItem('tokenPuntoColor')
-  const respuesta = await fetch(`${URL_API}${ruta}`, {
-    ...opciones,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...opciones.headers
+  const respuesta = await fetch(
+    `${URL_API}${ruta}`,
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        ...opciones.headers
+      },
+
+      ...opciones
     }
-  })
+  )
 
 
   const datos =
@@ -393,6 +395,31 @@ export async function obtenerDetallePedido(
 
 }
 
+/* Diseños privados: consultar y descargar solo con token de administrador. */
+export async function obtenerDisenosPedidoAdmin(idPedido) {
+  const token = sessionStorage.getItem('tokenPuntoColor')
+  if (!token) throw new Error('Vuelve a iniciar sesión como administrador.')
+  const respuesta = await fetch(`${URL_API}/admin/pedidos/${idPedido}/disenos`, {
+    headers: { Authorization: `Bearer ${token}` }
+  })
+  const datos = await respuesta.json().catch(() => ({}))
+  if (!respuesta.ok) throw new Error(datos.mensaje || 'No se pudieron cargar los diseños.')
+  return datos
+}
+
+export async function obtenerArchivoDisenoAdmin(idPedido, idDiseno) {
+  const token = sessionStorage.getItem('tokenPuntoColor')
+  if (!token) throw new Error('Vuelve a iniciar sesión como administrador.')
+  const respuesta = await fetch(`${URL_API}/admin/pedidos/${idPedido}/disenos/${idDiseno}/archivo`, {
+    headers: { Authorization: `Bearer ${token}` }
+  })
+  if (!respuesta.ok) {
+    const datos = await respuesta.json().catch(() => ({}))
+    throw new Error(datos.mensaje || 'No se pudo abrir el archivo.')
+  }
+  return respuesta.blob()
+}
+
 /* =========================================================
    PAGOS
    ========================================================= */
@@ -492,36 +519,3 @@ async function peticionRegistrado(ruta, datos) {
   return json
 }
 
-// Catálogos de variantes textiles
-
-export async function obtenerPublicos() {
-  return hacerPeticion('/publicos')
-}
-
-export async function obtenerCortes() {
-  return hacerPeticion('/cortes')
-}
-
-// Generación masiva de variantes
-
-export async function agregarVariantesMasivas(datos) {
-  return hacerPeticion('/variantes/masivas', {
-    method: 'POST',
-    body: JSON.stringify(datos)
-  })
-}
-
-
-export async function descargarDiseno(id, nombre) {
-  const token = sessionStorage.getItem('tokenPuntoColor')
-  const res = await fetch(`${URL_API}/disenos/${id}`, {headers: {Authorization: `Bearer ${token || ''}`}})
-  if (!res.ok) { const datos = await res.json().catch(()=>({})); throw new Error(datos.mensaje || 'No se pudo descargar el diseño.') }
-  const url = URL.createObjectURL(await res.blob())
-  const enlace = document.createElement('a')
-  enlace.href = url
-  enlace.download = nombre || 'diseno'
-  document.body.appendChild(enlace)
-  enlace.click()
-  enlace.remove()
-  setTimeout(()=>URL.revokeObjectURL(url), 1000)
-}

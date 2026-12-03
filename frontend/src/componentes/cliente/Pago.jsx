@@ -581,34 +581,6 @@ function Pago({
             </label>
 
 
-            {/* PAYPAL FUTURO */}
-
-            <div className="metodo-pago paypal-deshabilitado">
-
-              <input
-                type="radio"
-                disabled
-              />
-
-              <div>
-
-                <strong>
-                  PayPal
-                </strong>
-
-                <p>
-                  Próximamente disponible.
-                </p>
-
-              </div>
-
-              <span>
-                PRÓXIMAMENTE
-              </span>
-
-            </div>
-
-
             {/* AVISO */}
 
             <div className="aviso-pago">
