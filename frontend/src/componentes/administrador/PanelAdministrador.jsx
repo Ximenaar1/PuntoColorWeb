@@ -175,6 +175,16 @@ function PanelAdministrador({
 
             </button>
 
+            <button
+              type="button"
+              className="tarjeta-panel-administrador"
+              onClick={() => cambiarVentana('reportesAdmin')}
+            >
+              <span>REPORTES</span>
+              <strong>Reportes y estadísticas</strong>
+              <p>Consulta ventas, ingresos cobrados y productos más vendidos.</p>
+            </button>
+
           </section>
 
         </section>
