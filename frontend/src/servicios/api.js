@@ -33,38 +33,6 @@ async function hacerPeticion(ruta, opciones = {}) {
 
   return datos
 }
- {
-
-  const respuesta = await fetch(
-    `${URL_API}${ruta}`,
-    {
-      headers: {
-        'Content-Type': 'application/json',
-        ...opciones.headers
-      },
-
-      ...opciones
-    }
-  )
-
-
-  const datos =
-    await respuesta.json()
-
-
-  if (!respuesta.ok) {
-
-    throw new Error(
-      datos.mensaje ||
-      'Ocurrió un error.'
-    )
-
-  }
-
-
-  return datos
-
-}
 
 
 /* =========================================================
