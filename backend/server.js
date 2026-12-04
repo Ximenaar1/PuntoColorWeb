@@ -665,6 +665,331 @@ app.get(
 
 
 /* =========================================================
+   CREAR USUARIO (ADMINISTRADOR)
+   ========================================================= */
+
+/*
+  seguridadRoutes.js ya exige sesión de Administrador
+  para cualquier ruta /api/usuarios, incluida esta.
+*/
+
+const ROLES_PERMITIDOS_ALTA = [
+  'Administrador',
+  'Cliente'
+]
+
+
+app.post(
+  '/api/usuarios',
+  async (req, res) => {
+
+    try {
+
+      /* ================= RECIBIR DATOS ================= */
+
+      const datos =
+        req.body || {}
+
+
+      const nombre =
+        String(
+          datos.nombre || ''
+        ).trim()
+
+
+      const apellido =
+        String(
+          datos.apellido || ''
+        ).trim()
+
+
+      const correo =
+        String(
+          datos.correo || ''
+        )
+          .trim()
+          .toLowerCase()
+
+
+      /* Se aceptan espacios y guiones; se guardan solo los dígitos */
+
+      const telefono =
+        String(
+          datos.telefono || ''
+        ).replace(/[\s-]/g, '')
+
+
+      const contrasena =
+        String(
+          datos.contrasena || ''
+        )
+
+
+      const idRol =
+        Number(
+          datos.id_rol
+        )
+
+
+      /* ================= VALIDAR ================= */
+
+      if (
+        !nombre ||
+        !apellido ||
+        !correo ||
+        !contrasena ||
+        !datos.id_rol
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'Completa nombre, apellido, correo, contraseña temporal y rol.'
+          })
+
+      }
+
+
+      if (
+        nombre.length > 100 ||
+        apellido.length > 100
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'El nombre y el apellido admiten máximo 100 caracteres.'
+          })
+
+      }
+
+
+      if (
+        correo.length > 150 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'Escribe un correo electrónico válido.'
+          })
+
+      }
+
+
+      if (
+        telefono &&
+        !/^\d{10}$/.test(telefono)
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'El teléfono debe tener 10 dígitos.'
+          })
+
+      }
+
+
+      /*
+        bcrypt solo toma en cuenta los primeros 72 bytes;
+        lo que pase de ahí lo ignora sin avisar.
+      */
+
+      if (
+        contrasena.length < 8 ||
+        Buffer.byteLength(contrasena, 'utf8') > 72
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'La contraseña temporal debe tener entre 8 y 72 caracteres.'
+          })
+
+      }
+
+
+      if (
+        !Number.isSafeInteger(idRol) ||
+        idRol < 1
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'Selecciona un rol válido.'
+          })
+
+      }
+
+
+      /* ================= VALIDAR ROL ================= */
+
+      const [roles] =
+        await conexion.query(
+          `
+          SELECT
+            nombre
+
+          FROM rol
+
+          WHERE
+            id_rol = ?
+
+          LIMIT 1
+          `,
+          [idRol]
+        )
+
+
+      if (
+        roles.length === 0 ||
+        !ROLES_PERMITIDOS_ALTA.includes(
+          roles[0].nombre
+        )
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'El rol debe ser Administrador o Cliente.'
+          })
+
+      }
+
+
+      /* ================= CORREO ÚNICO ================= */
+
+      const [usuariosExistentes] =
+        await conexion.query(
+          `
+          SELECT
+            id_usuario
+
+          FROM usuario
+
+          WHERE
+            LOWER(correo) = ?
+
+          LIMIT 1
+          `,
+          [correo]
+        )
+
+
+      if (
+        usuariosExistentes.length > 0
+      ) {
+
+        return res
+          .status(409)
+          .json({
+            mensaje:
+              'Ya existe una cuenta con ese correo electrónico.'
+          })
+
+      }
+
+
+      /* ================= GUARDAR ================= */
+
+      const contrasenaCifrada =
+        await bcrypt.hash(
+          contrasena,
+          10
+        )
+
+
+      const [resultado] =
+        await conexion.query(
+          `
+          INSERT INTO usuario
+          (
+            id_rol,
+            nombre,
+            apellido,
+            correo,
+            telefono,
+            contrasena,
+            activo
+          )
+
+          VALUES
+          (?, ?, ?, ?, ?, ?, 1)
+          `,
+          [
+            idRol,
+            nombre,
+            apellido,
+            correo,
+            telefono || null,
+            contrasenaCifrada
+          ]
+        )
+
+
+      return res
+        .status(201)
+        .json({
+
+          mensaje:
+            'Usuario creado correctamente.',
+
+          id_usuario:
+            resultado.insertId
+
+        })
+
+    } catch (error) {
+
+      /*
+        Si dos peticiones llegan al mismo tiempo con el
+        mismo correo, la llave UNIQUE de la tabla lo frena.
+      */
+
+      if (
+        error.code === 'ER_DUP_ENTRY'
+      ) {
+
+        return res
+          .status(409)
+          .json({
+            mensaje:
+              'Ya existe una cuenta con ese correo electrónico.'
+          })
+
+      }
+
+
+      console.error(
+        'ERROR AL CREAR USUARIO:',
+        error
+      )
+
+
+      return res
+        .status(500)
+        .json({
+          mensaje:
+            'No fue posible crear el usuario.'
+        })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
    EDITAR USUARIO
    ========================================================= */
 
