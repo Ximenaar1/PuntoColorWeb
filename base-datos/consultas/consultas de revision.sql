@@ -20,3 +20,4 @@ u.id_usuario,
 u.nombre,
 u.contrasena
 FROM usuario u
+

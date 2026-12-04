@@ -8,12 +8,56 @@ import MenuAdministrador from './MenuAdministrador.jsx'
 import {
   obtenerPedidosAdmin,
   obtenerDetallePedido,
-  cambiarEstadoPedido,
-  descargarDiseno
+  obtenerDisenosPedidoAdmin,
+  obtenerArchivoDisenoAdmin,
+  cambiarEstadoPedido
 } from '../../servicios/api.js'
 
 import './PedidosAdminDetalle.css'
 
+
+// Cada miniatura se carga con autorización, sin publicar la carpeta privada.
+function DisenoAdjuntoAdmin({ idPedido, diseno }) {
+  const [url, cambiarUrl] = useState('')
+  const [error, cambiarError] = useState('')
+  const [extension, cambiarExtension] = useState('jpg')
+
+  useEffect(() => {
+    let activo = true
+    let urlTemporal = ''
+    obtenerArchivoDisenoAdmin(idPedido, diseno.id_diseno)
+      .then(archivo => {
+        if (!activo) return
+        cambiarExtension(archivo.type === 'image/png' ? 'png' : archivo.type === 'image/webp' ? 'webp' : 'jpg')
+        urlTemporal = URL.createObjectURL(archivo)
+        cambiarUrl(urlTemporal)
+      })
+      .catch(errorArchivo => { if (activo) cambiarError(errorArchivo.message) })
+    return () => {
+      activo = false
+      if (urlTemporal) URL.revokeObjectURL(urlTemporal)
+    }
+  }, [idPedido, diseno.id_diseno])
+
+  return (
+    <div className="diseno-adjunto-admin">
+      <strong>Diseño {diseno.posicion === 'frente' ? 'frontal' : 'trasero'}</strong>
+      {url ? (
+        <>
+          <a href={url} target="_blank" rel="noreferrer" title="Ver diseño en tamaño completo">
+            <img src={url} alt={`Diseño ${diseno.posicion} del pedido`} />
+          </a>
+          <a className="boton-descargar-diseno-admin" href={url}
+            download={`pedido-${idPedido}-${diseno.posicion}-${diseno.id_diseno}.${extension}`}>
+            Descargar diseño
+          </a>
+        </>
+      ) : (
+        <small>{error || 'Cargando imagen...'}</small>
+      )}
+    </div>
+  )
+}
 
 function PedidosAdmin({
   cambiarVentana,
@@ -25,6 +69,10 @@ function PedidosAdmin({
      ========================================================= */
 
   const [pedidos, cambiarPedidos] = useState([])
+  const [disenosPedido, cambiarDisenosPedido] = useState([])
+  const [cargandoDisenos, cambiarCargandoDisenos] = useState(false)
+  const [errorDisenos, cambiarErrorDisenos] = useState('')
+
 
   const [busqueda, cambiarBusqueda] = useState('')
 
@@ -44,20 +92,6 @@ function PedidosAdmin({
   cambiandoEstado,
   cambiarCambiandoEstado
 ] = useState(false)
-
-function notificarWhatsApp(pedido) {
-  const digitos = String(pedido.telefono || '').replace(/\D/g, '')
-  const telefono = digitos.length === 10 ? `52${digitos}` : digitos
-  if (!/^52[0-9]{10}$/.test(telefono)) {
-    alert('El pedido no tiene un teléfono mexicano válido para WhatsApp.')
-    return
-  }
-  const entrega = pedido.tipo_entrega === 'envio'
-    ? 'Tu pedido está listo para coordinar el envío.'
-    : 'Tu pedido está listo para recoger en el local.'
-  const mensaje = `¡Hola, ${pedido.nombre || 'cliente'}! Somos Punto Color. ${entrega} Folio: ${pedido.folio}. Gracias por tu preferencia.`
-  window.open(`https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener,noreferrer')
-}
 
 async function actualizarEstado(
   pedido,
@@ -184,6 +218,19 @@ async function actualizarEstado(
 
       cambiarDetallePedido(datos)
 
+      cambiarDisenosPedido([])
+      cambiarErrorDisenos('')
+      cambiarCargandoDisenos(true)
+      try {
+        const disenos = await obtenerDisenosPedidoAdmin(idPedido)
+        cambiarDisenosPedido(disenos)
+      } catch (errorDiseno) {
+        cambiarErrorDisenos(errorDiseno.message)
+      } finally {
+        cambiarCargandoDisenos(false)
+      }
+
+
     } catch (error) {
 
       console.error(error)
@@ -209,6 +256,9 @@ async function actualizarEstado(
   function cerrarDetalle() {
 
     cambiarDetallePedido(null)
+    cambiarDisenosPedido([])
+    cambiarErrorDisenos('')
+
 
   }
 
@@ -316,8 +366,6 @@ async function actualizarEstado(
     ).length
 
 
-  const cantidadListos = pedidos.filter(p => p.estado === 'Listo para entregar').length
-
   const cantidadEntregados =
     pedidos.filter(
       (pedido) =>
@@ -417,8 +465,6 @@ async function actualizarEstado(
 
           </article>
 
-
-          <article><span>LISTOS PARA ENTREGAR</span><strong>{cantidadListos}</strong></article>
 
           <article>
 
@@ -649,23 +695,12 @@ async function actualizarEstado(
       onClick={() =>
         actualizarEstado(
           pedido,
-          'Listo para entregar'
+          'Entregado'
         )
       }
     >
-      LISTO PARA ENTREGAR
-    </button>
-
-  )}
-
-  {pedido.estado === 'Listo para entregar' && (
-    <>
-    <button type="button" onClick={() => notificarWhatsApp(pedido)}>NOTIFICAR POR WHATSAPP</button>
-    <button type="button" disabled={cambiandoEstado}
-      onClick={() => actualizarEstado(pedido, 'Entregado')}>
       ENTREGAR
     </button>
-    </>
 
   )}
 
@@ -903,6 +938,9 @@ async function actualizarEstado(
                   </h3>
 
 
+                  {cargandoDisenos && <p className="estado-disenos-admin">Cargando diseños adjuntos...</p>}
+                  {errorDisenos && <p className="estado-disenos-admin">{errorDisenos}</p>}
+
                   <div className="productos-detalle-admin">
 
                     {detallePedido.detalles.map(
@@ -920,13 +958,6 @@ async function actualizarEstado(
                             <h4>
                               {detalle.producto}
                             </h4>
-                            <p>{detalle.publico} / {detalle.corte}</p>
-                            {(detalle.disenos || []).map(diseno => (
-                              <button key={diseno.id_diseno} type="button" onClick={async () => {
-                                try { await descargarDiseno(diseno.id_diseno) }
-                                catch(error) { alert(error.message) }
-                              }}>DESCARGAR DISEÑO {diseno.posicion.toUpperCase()}</button>
-                            ))}
 
                             <p>
                               Talla:{' '}
@@ -948,6 +979,19 @@ async function actualizarEstado(
                                 {detalle.sku}
                               </strong>
                             </p>
+
+                            {disenosPedido.filter(diseno => Number(diseno.id_detalle) === Number(detalle.id_detalle)).length > 0 && (
+                              <div className="disenos-adjuntos-admin">
+                                {disenosPedido.filter(diseno => Number(diseno.id_detalle) === Number(detalle.id_detalle)).map(diseno => (
+                                  <DisenoAdjuntoAdmin
+                                    key={diseno.id_diseno}
+                                    idPedido={detallePedido.pedido.id_pedido}
+                                    diseno={diseno}
+                                  />
+                                ))}
+                              </div>
+                            )}
+
 
                           </div>
 

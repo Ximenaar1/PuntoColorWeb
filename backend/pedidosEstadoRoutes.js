@@ -75,6 +75,11 @@ router.patch(
         al mismo tiempo, la segunda espera y lee el estado
         ya actualizado. No bloquea estado_pedido para no
         frenar la creación de pedidos nuevos.
+
+        Se elimina el FOR UPDATE OF ep porque no es necesario bloquear
+        la tabla de estados, ya que no se va a modificar. Solo se
+        necesita bloquear el pedido para evitar que dos solicitudes
+        cambien su estado al mismo tiempo.
       */
 
       const [pedidos] =
@@ -97,7 +102,7 @@ router.patch(
 
           LIMIT 1
 
-          FOR UPDATE OF p
+          FOR UPDATE 
           `,
           [idPedido]
         )

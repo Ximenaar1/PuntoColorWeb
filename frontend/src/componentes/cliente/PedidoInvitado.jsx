@@ -110,6 +110,30 @@ function PedidoInvitado({ cambiarVentana }) {
       return
     }
 
+    const MAX_IMAGEN = 50 * 1024 * 1024
+    const TIPOS_VALIDOS = [
+      'image/png',
+      'image/jpeg',
+      'image/webp'
+    ]
+
+    for (const playera of playeras) {
+      for (const archivo of [playera.frente, playera.espalda]) {
+        if (!archivo) continue
+
+        if (
+          archivo.size > MAX_IMAGEN ||
+          !TIPOS_VALIDOS.includes(archivo.type)
+        ) {
+          setError(
+            'Las imágenes deben ser PNG, JPG o WEBP y pesar máximo 50 MB cada una.'
+          )
+          return
+        }
+      }
+    }
+
+
     const formulario = new FormData()
 
     formulario.append('datos', JSON.stringify({
@@ -351,7 +375,7 @@ function PedidoInvitado({ cambiarVentana }) {
                 </label>
 
                 <small>
-                  Máximo 3 MB por imagen.
+                  Máximo 50 MB por imagen.
                   Formatos PNG, JPG y WEBP.
                 </small>
 

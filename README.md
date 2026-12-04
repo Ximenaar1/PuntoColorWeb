@@ -157,10 +157,11 @@ Abre `http://localhost:5173` en el navegador.
 
 **Pendiente**
 - **Seguridad del backend (prioridad alta):** hoy el servidor no autentica ni autoriza las peticiones. Falta login con token, proteger las rutas de administración y que cada cliente solo vea sus propios pedidos.
-- Administración: crear usuarios y cambio rápido entre Administrador y Cliente.
+- Administración: cambio rápido entre Administrador y Cliente.
 - Cotizaciones, archivos de personalización y WhatsApp automático.
 - Cancelación de pedidos con devolución de stock, anticipos, reembolsos y auditoría.
 - Pruebas automatizadas, copias de seguridad, registro de eventos, PayPal y despliegue.
+- Obligar a cambiar la contraseña temporal en el primer inicio de sesión de un usuario creado por el administrador (requiere una columna nueva en `usuario`, en una migración aparte).
 
 ## Cómo trabajamos en equipo
 

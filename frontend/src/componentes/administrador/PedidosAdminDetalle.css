@@ -755,3 +755,38 @@ body.modo-oscuro
   }
 
 }
+/* Imágenes adjuntas a cada producto personalizado */
+.disenos-adjuntos-admin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 15px;
+}
+.diseno-adjunto-admin {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e8e8ee;
+  border-radius: 10px;
+  background: #f7f8fc;
+  max-width: 185px;
+}
+.diseno-adjunto-admin > strong { color: #24242f; font-size: 12px; }
+.diseno-adjunto-admin img {
+  display: block;
+  width: 160px;
+  max-width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 7px;
+}
+.boton-descargar-diseno-admin {
+  color: #d40056;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.estado-disenos-admin { color: #55556a; font-size: 13px; }

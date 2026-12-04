@@ -29,7 +29,7 @@ const limitar = rateLimit({
 const cargar = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 3 * 1024 * 1024,
+    fileSize: 50 * 1024 * 1024,
     files: 4,
     fields: 1
   },

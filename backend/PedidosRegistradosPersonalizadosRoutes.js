@@ -16,11 +16,19 @@ const { autenticar } = require('./sesionFirmada')
 
 const router = express.Router()
 const limitar = rateLimit({ windowMs: 15 * 60 * 1000, limit: 80, standardHeaders: 'draft-7', legacyHeaders: false })
+
 const cargar = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 3 * 1024 * 1024, files: 2 },
-  fileFilter: (_req, archivo, cb) => cb(null, ['frente', 'espalda'].includes(archivo.fieldname))
-}).fields([{ name: 'frente', maxCount: 1 }, { name: 'espalda', maxCount: 1 }])
+  limits: {
+    fileSize: 50 * 1024 * 1024,
+    files: 2
+  },
+  fileFilter: (_req, archivo, cb) =>
+    cb(null, ['frente', 'espalda'].includes(archivo.fieldname))
+}).fields([
+  { name: 'frente', maxCount: 1 },
+  { name: 'espalda', maxCount: 1 }
+])
 
 function extensionValida(bytes) {
   if (bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))) return '.png'
@@ -131,7 +139,7 @@ router.post('/registrados/personalizados/:pedido/:detalle/disenos', limitar, aut
     try {
       const validados = archivos.map(({ posicion, archivo }) => {
         const extension = extensionValida(archivo.buffer)
-        if (!extension) throw fallo('Solo PNG, JPG y WEBP válidos de máximo 3 MB.')
+        if (!extension) throw fallo('Solo PNG, JPG y WEBP válidos de máximo 50 MB.')
         return { posicion, archivo, extension }
       })
       tx = await db.getConnection()

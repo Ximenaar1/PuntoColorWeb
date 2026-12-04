@@ -1,0 +1,102 @@
+/* =========================================================
+   TARJETA DE DATOS BANCARIOS
+   ========================================================= */
+
+.tarjeta-datos-bancarios {
+  margin-top: 20px;
+  padding: 20px;
+  background: #f7f8fc;
+  border: 1px solid #e3e4ec;
+  border-radius: 14px;
+  color: #24242f;
+}
+
+.cabecera-datos-bancarios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.cabecera-datos-bancarios strong {
+  color: #24242f;
+  font-size: 15px;
+}
+
+.etiqueta-datos-ejemplo {
+  padding: 5px 9px;
+  background: #fff4d6;
+  border: 1px solid #f0c75e;
+  border-radius: 7px;
+  color: #7a5200;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.tarjeta-datos-bancarios dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.tarjeta-datos-bancarios dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.tarjeta-datos-bancarios dt {
+  color: #595965;
+  font-size: 13px;
+}
+
+.tarjeta-datos-bancarios dd {
+  margin: 0;
+  color: #24242f;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  word-break: break-all;
+}
+
+.tarjeta-datos-bancarios .folio-datos-bancarios {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #e3e4ec;
+  color: #575763;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tarjeta-datos-bancarios .folio-datos-bancarios strong {
+  color: #e6005c;
+}
+
+
+/* ==================== MODO OSCURO ==================== */
+
+body.modo-oscuro .tarjeta-datos-bancarios {
+  background: #242731;
+  border-color: #363943;
+}
+
+body.modo-oscuro .cabecera-datos-bancarios strong,
+body.modo-oscuro .tarjeta-datos-bancarios dd {
+  color: #ffffff;
+}
+
+body.modo-oscuro .tarjeta-datos-bancarios dt,
+body.modo-oscuro .tarjeta-datos-bancarios .folio-datos-bancarios {
+  color: #c5c6cd;
+}
+
+body.modo-oscuro .tarjeta-datos-bancarios .folio-datos-bancarios {
+  border-top-color: #363943;
+}
+
+body.modo-oscuro .tarjeta-datos-bancarios .folio-datos-bancarios strong {
+  color: #ff4d88;
+}

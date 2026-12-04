@@ -11,6 +11,8 @@ const bcrypt = require('bcryptjs')
 require('dotenv').config()
 
 const conexion = require('./db')
+const path = require('node:path')
+const { autenticar } = require('./sesionFirmada')
 const { crearToken } = require('./sesionFirmada')
 const pedidosRegistradosPersonalizados = require('./PedidosRegistradosPersonalizadosRoutes')
 
@@ -45,8 +47,6 @@ const PUERTO =
 app.use(cors())
 
 app.use(express.json())
-
-app.use('/api', require('./seguridadRoutes'))
 
 app.use('/api', pedidosInvitadosRoutes)
 app.use('/api', pedidosRegistradosPersonalizados)
@@ -657,6 +657,331 @@ app.get(
           'No fue posible obtener los usuarios.'
 
       })
+
+    }
+
+  }
+)
+
+
+/* =========================================================
+   CREAR USUARIO (ADMINISTRADOR)
+   ========================================================= */
+
+/*
+  seguridadRoutes.js ya exige sesión de Administrador
+  para cualquier ruta /api/usuarios, incluida esta.
+*/
+
+const ROLES_PERMITIDOS_ALTA = [
+  'Administrador',
+  'Cliente'
+]
+
+
+app.post(
+  '/api/usuarios',
+  async (req, res) => {
+
+    try {
+
+      /* ================= RECIBIR DATOS ================= */
+
+      const datos =
+        req.body || {}
+
+
+      const nombre =
+        String(
+          datos.nombre || ''
+        ).trim()
+
+
+      const apellido =
+        String(
+          datos.apellido || ''
+        ).trim()
+
+
+      const correo =
+        String(
+          datos.correo || ''
+        )
+          .trim()
+          .toLowerCase()
+
+
+      /* Se aceptan espacios y guiones; se guardan solo los dígitos */
+
+      const telefono =
+        String(
+          datos.telefono || ''
+        ).replace(/[\s-]/g, '')
+
+
+      const contrasena =
+        String(
+          datos.contrasena || ''
+        )
+
+
+      const idRol =
+        Number(
+          datos.id_rol
+        )
+
+
+      /* ================= VALIDAR ================= */
+
+      if (
+        !nombre ||
+        !apellido ||
+        !correo ||
+        !contrasena ||
+        !datos.id_rol
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'Completa nombre, apellido, correo, contraseña temporal y rol.'
+          })
+
+      }
+
+
+      if (
+        nombre.length > 100 ||
+        apellido.length > 100
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'El nombre y el apellido admiten máximo 100 caracteres.'
+          })
+
+      }
+
+
+      if (
+        correo.length > 150 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'Escribe un correo electrónico válido.'
+          })
+
+      }
+
+
+      if (
+        telefono &&
+        !/^\d{10}$/.test(telefono)
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'El teléfono debe tener 10 dígitos.'
+          })
+
+      }
+
+
+      /*
+        bcrypt solo toma en cuenta los primeros 72 bytes;
+        lo que pase de ahí lo ignora sin avisar.
+      */
+
+      if (
+        contrasena.length < 8 ||
+        Buffer.byteLength(contrasena, 'utf8') > 72
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'La contraseña temporal debe tener entre 8 y 72 caracteres.'
+          })
+
+      }
+
+
+      if (
+        !Number.isSafeInteger(idRol) ||
+        idRol < 1
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'Selecciona un rol válido.'
+          })
+
+      }
+
+
+      /* ================= VALIDAR ROL ================= */
+
+      const [roles] =
+        await conexion.query(
+          `
+          SELECT
+            nombre
+
+          FROM rol
+
+          WHERE
+            id_rol = ?
+
+          LIMIT 1
+          `,
+          [idRol]
+        )
+
+
+      if (
+        roles.length === 0 ||
+        !ROLES_PERMITIDOS_ALTA.includes(
+          roles[0].nombre
+        )
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'El rol debe ser Administrador o Cliente.'
+          })
+
+      }
+
+
+      /* ================= CORREO ÚNICO ================= */
+
+      const [usuariosExistentes] =
+        await conexion.query(
+          `
+          SELECT
+            id_usuario
+
+          FROM usuario
+
+          WHERE
+            LOWER(correo) = ?
+
+          LIMIT 1
+          `,
+          [correo]
+        )
+
+
+      if (
+        usuariosExistentes.length > 0
+      ) {
+
+        return res
+          .status(409)
+          .json({
+            mensaje:
+              'Ya existe una cuenta con ese correo electrónico.'
+          })
+
+      }
+
+
+      /* ================= GUARDAR ================= */
+
+      const contrasenaCifrada =
+        await bcrypt.hash(
+          contrasena,
+          10
+        )
+
+
+      const [resultado] =
+        await conexion.query(
+          `
+          INSERT INTO usuario
+          (
+            id_rol,
+            nombre,
+            apellido,
+            correo,
+            telefono,
+            contrasena,
+            activo
+          )
+
+          VALUES
+          (?, ?, ?, ?, ?, ?, 1)
+          `,
+          [
+            idRol,
+            nombre,
+            apellido,
+            correo,
+            telefono || null,
+            contrasenaCifrada
+          ]
+        )
+
+
+      return res
+        .status(201)
+        .json({
+
+          mensaje:
+            'Usuario creado correctamente.',
+
+          id_usuario:
+            resultado.insertId
+
+        })
+
+    } catch (error) {
+
+      /*
+        Si dos peticiones llegan al mismo tiempo con el
+        mismo correo, la llave UNIQUE de la tabla lo frena.
+      */
+
+      if (
+        error.code === 'ER_DUP_ENTRY'
+      ) {
+
+        return res
+          .status(409)
+          .json({
+            mensaje:
+              'Ya existe una cuenta con ese correo electrónico.'
+          })
+
+      }
+
+
+      console.error(
+        'ERROR AL CREAR USUARIO:',
+        error
+      )
+
+
+      return res
+        .status(500)
+        .json({
+          mensaje:
+            'No fue posible crear el usuario.'
+        })
 
     }
 
@@ -1353,7 +1678,7 @@ app.post(
         fecha_requerida,
         tipo_entrega,
         direccion_entrega,
-        observaciones,
+        metodo_pago,
         detalles
       } = req.body
 
@@ -1435,6 +1760,70 @@ app.post(
       }
 
 
+      /* ================= VALIDAR MÉTODO DE PAGO ================= */
+
+      /*
+        Métodos aceptados para pedidos de clientes registrados.
+        El efectivo solo se acepta al recoger en el local.
+      */
+
+      const METODOS_PAGO_VALIDOS = [
+        'Transferencia',
+        'Depósito',
+        'Efectivo'
+      ]
+
+
+      const metodoPago =
+        String(
+          metodo_pago || ''
+        )
+          .trim()
+          .normalize('NFC')
+
+
+      if (
+        !METODOS_PAGO_VALIDOS.includes(metodoPago)
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'Selecciona un método de pago válido (Transferencia, Depósito o Efectivo).'
+
+          })
+
+      }
+
+
+      if (
+        metodoPago === 'Efectivo' &&
+        tipoEntrega === 'envio'
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            mensaje:
+              'El pago en efectivo solo está disponible para recoger en el local.'
+
+          })
+
+      }
+
+
+      /*
+        Sin cambiar el esquema: el método se guarda
+        en observaciones con un texto armado por el servidor.
+      */
+
+      const observacionesPedido =
+        `Método de pago seleccionado: ${metodoPago}`
+
+
       await cliente.beginTransaction()
 
 
@@ -1492,8 +1881,8 @@ app.post(
 
 
         if (
-          !Number.isSafeInteger(idVariante) || idVariante < 1 ||
-          !Number.isSafeInteger(cantidad) ||
+          !idVariante ||
+          !cantidad ||
           cantidad <= 0
         ) {
 
@@ -1583,7 +1972,7 @@ app.post(
         if (
           Number(
             variante.stock
-          ) < cantidad + detallesPreparados.filter(d => d.id_variante === idVariante).reduce((s,d) => s + d.cantidad, 0)
+          ) < cantidad
         ) {
 
           throw new Error(
@@ -1646,7 +2035,7 @@ app.post(
             fecha_requerida || null,
             tipoEntrega,
             direccionEntrega,
-            observaciones || null
+            observacionesPedido
           ]
         )
 
@@ -2004,8 +2393,44 @@ app.get(
 
     try {
 
+      /*
+        seguridadRoutes.js ya exige sesión en esta ruta.
+        Si por algún cambio futuro llegara sin usuario,
+        se rechaza en lugar de tronar.
+      */
+
+      if (
+        !req.usuarioActual ||
+        !req.idUsuario
+      ) {
+
+        return res
+          .status(401)
+          .json({
+            mensaje:
+              'Inicia sesión nuevamente para continuar.'
+          })
+
+      }
+
+
       const idPedido =
         Number(req.params.id)
+
+
+      if (
+        !Number.isSafeInteger(idPedido) ||
+        idPedido < 1
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'Pedido inválido.'
+          })
+
+      }
 
 
       /* ================= PEDIDO ================= */
@@ -2029,6 +2454,22 @@ app.get(
             COALESCE(u.telefono, i.telefono) AS telefono,
 
             ep.nombre AS estado,
+
+            /*
+              Suma de pagos confirmados.
+              Misma fórmula que usa la pantalla de Pagos.
+            */
+            COALESCE(
+              (
+                SELECT SUM(pg.monto)
+                FROM pago pg
+                INNER JOIN estado_pago epa
+                  ON epa.id_estado_pago = pg.id_estado_pago
+                WHERE pg.id_pedido = p.id_pedido
+                  AND epa.nombre = 'Pagado'
+              ),
+              0
+            ) AS pagado,
 
             COALESCE(
               SUM(
@@ -2093,6 +2534,36 @@ app.get(
       }
 
 
+      /* ================= ¿PUEDE VERLO? ================= */
+
+      /*
+        El administrador ve todos los pedidos.
+        Un cliente solo los suyos. Para un pedido ajeno
+        se responde lo mismo que si no existiera, así
+        no se puede saber qué folios existen.
+      */
+
+      const esAdministrador =
+        req.usuarioActual.rol ===
+        'Administrador'
+
+
+      if (
+        !esAdministrador &&
+        Number(pedidos[0].id_usuario) !==
+          req.idUsuario
+      ) {
+
+        return res
+          .status(404)
+          .json({
+            mensaje:
+              'El pedido no existe.'
+          })
+
+      }
+
+
       /* ================= DETALLES ================= */
 
       const [detalles] =
@@ -2106,8 +2577,6 @@ app.get(
             dp.subtotal,
 
             p.nombre AS producto,
-            (SELECT nombre FROM publico WHERE id_publico=pv.id_publico) AS publico,
-            (SELECT nombre FROM corte WHERE id_corte=pv.id_corte) AS corte,
 
             t.nombre AS talla,
 
@@ -2144,12 +2613,27 @@ app.get(
         )
 
 
-      if (req.usuarioActual.rol !== 'Administrador' && Number(pedidos[0].id_usuario) !== req.idUsuario) {
-        return res.status(403).json({ mensaje: 'No puedes consultar este pedido.' })
-      }
 
-      const [disenos] = req.usuarioActual.rol === 'Administrador' ? await conexion.query(`SELECT d.id_diseno,d.id_detalle,d.posicion FROM diseno_pedido d JOIN detalle_pedido dp ON dp.id_detalle=d.id_detalle WHERE dp.id_pedido=?`, [idPedido]) : [[]]
-      for (const detalle of detalles) detalle.disenos = disenos.filter(d => d.id_detalle === detalle.id_detalle)
+      // Obtener diseños personalizados para el administrador
+      const [disenos] = esAdministrador
+        ? await conexion.query(
+            `SELECT
+               d.id_diseno,
+               d.id_detalle,
+               d.posicion
+             FROM diseno_pedido d
+             INNER JOIN detalle_pedido dp
+               ON dp.id_detalle = d.id_detalle
+             WHERE dp.id_pedido = ?`,
+            [idPedido]
+          )
+        : [[]]
+
+      for (const detalle of detalles) {
+        detalle.disenos = disenos.filter(
+          d => d.id_detalle === detalle.id_detalle
+        )
+      }
 
       res.json({
 
@@ -2178,6 +2662,80 @@ app.get(
   }
 )
 
+
+/* =========================================================
+   DISEÑOS PRIVADOS PARA ADMINISTRADORES
+   Solo se entregan archivos a usuarios autenticados con rol
+   Administrador. No exponer archivos_privados con express.static.
+   ========================================================= */
+async function exigirAdministrador(req, res, next) {
+  try {
+    const [usuarios] = await conexion.query(`
+      SELECT u.id_usuario FROM usuario u
+      INNER JOIN rol r ON r.id_rol = u.id_rol
+      WHERE u.id_usuario = ? AND u.activo = 1 AND r.nombre = 'Administrador'
+      LIMIT 1
+    `, [req.idUsuario])
+    if (!usuarios.length) return res.status(403).json({ mensaje: 'Acceso exclusivo para administradores.' })
+    next()
+  } catch (error) {
+    console.error('Error al validar administrador:', error)
+    res.status(500).json({ mensaje: 'No fue posible validar permisos.' })
+  }
+}
+
+app.get('/api/admin/pedidos/:id/disenos', autenticar, exigirAdministrador, async (req, res) => {
+  const idPedido = Number(req.params.id)
+  if (!Number.isSafeInteger(idPedido) || idPedido < 1) {
+    return res.status(400).json({ mensaje: 'Pedido inválido.' })
+  }
+  try {
+    const [disenos] = await conexion.query(`
+      SELECT d.id_diseno, d.id_detalle, d.posicion
+      FROM diseno_pedido d
+      INNER JOIN detalle_pedido dp ON dp.id_detalle = d.id_detalle
+      WHERE dp.id_pedido = ?
+      ORDER BY d.id_detalle, d.posicion
+    `, [idPedido])
+    res.json(disenos)
+  } catch (error) {
+    console.error('Error al consultar diseños:', error)
+    res.status(500).json({ mensaje: 'No fue posible consultar los diseños.' })
+  }
+})
+
+app.get('/api/admin/pedidos/:id/disenos/:idDiseno/archivo', autenticar, exigirAdministrador, async (req, res) => {
+  const idPedido = Number(req.params.id)
+  const idDiseno = Number(req.params.idDiseno)
+  if (![idPedido, idDiseno].every(id => Number.isSafeInteger(id) && id > 0)) {
+    return res.status(400).json({ mensaje: 'Identificador inválido.' })
+  }
+  try {
+    const [archivos] = await conexion.query(`
+      SELECT d.archivo FROM diseno_pedido d
+      INNER JOIN detalle_pedido dp ON dp.id_detalle = d.id_detalle
+      WHERE dp.id_pedido = ? AND d.id_diseno = ?
+      LIMIT 1
+    `, [idPedido, idDiseno])
+    if (!archivos.length) return res.status(404).json({ mensaje: 'Diseño no encontrado.' })
+
+    // Únicamente archivos con el formato que genera el sistema al subirlos.
+    const rutaRelativa = String(archivos[0].archivo).replace(/\\/g, '/')
+    const patron = new RegExp(`^pedidos/${idPedido}/([a-f0-9-]{36}\\.(?:png|jpg|webp))$`, 'i')
+    const coincide = patron.exec(rutaRelativa)
+    if (!coincide) return res.status(404).json({ mensaje: 'Ruta de diseño no válida.' })
+
+    const archivo = path.join(__dirname, 'archivos_privados', 'pedidos', String(idPedido), coincide[1])
+    res.set('Cache-Control', 'no-store')
+    res.set('X-Content-Type-Options', 'nosniff')
+    res.sendFile(archivo, error => {
+      if (error && !res.headersSent) res.status(error.statusCode || 404).json({ mensaje: 'Archivo no disponible.' })
+    })
+  } catch (error) {
+    console.error('Error al entregar diseño:', error)
+    if (!res.headersSent) res.status(500).json({ mensaje: 'No fue posible abrir el diseño.' })
+  }
+})
 
 /* =========================================================
    RUTA NO ENCONTRADA

@@ -9,7 +9,8 @@ import {
   obtenerUsuarios,
   obtenerRoles,
   editarUsuario,
-  cambiarEstadoUsuario
+  cambiarEstadoUsuario,
+  crearUsuario
 } from '../../servicios/api.js'
 
 
@@ -47,6 +48,28 @@ function UsuariosAdmin({
 
   const [idRol, cambiarIdRol] =
     useState('')
+
+
+  /*
+    Qué muestra el panel derecho:
+    null (nada), 'editar' o 'nuevo'.
+  */
+
+  const [
+    modoFormulario,
+    cambiarModoFormulario
+  ] = useState(null)
+
+  const [contrasena, cambiarContrasena] =
+    useState('')
+
+  const [
+    mostrarContrasena,
+    cambiarMostrarContrasena
+  ] = useState(false)
+
+  const [guardando, cambiarGuardando] =
+    useState(false)
 
 
   async function cargarUsuarios() {
@@ -120,7 +143,22 @@ function UsuariosAdmin({
     })
 
 
+  /* Al crear solo se permite Administrador o Cliente */
+
+  const rolesAlta =
+    roles.filter(
+      (rol) =>
+        ['Administrador', 'Cliente'].includes(
+          rol.nombre
+        )
+    )
+
+
   function prepararEdicion(usuario) {
+
+    limpiarFormulario()
+
+    cambiarModoFormulario('editar')
 
     cambiarUsuarioEditar(
       usuario
@@ -151,6 +189,8 @@ function UsuariosAdmin({
 
   function limpiarFormulario() {
 
+    cambiarModoFormulario(null)
+
     cambiarUsuarioEditar(null)
 
     cambiarNombre('')
@@ -162,6 +202,10 @@ function UsuariosAdmin({
     cambiarTelefono('')
 
     cambiarIdRol('')
+
+    cambiarContrasena('')
+
+    cambiarMostrarContrasena(false)
 
   }
 
@@ -209,6 +253,99 @@ function UsuariosAdmin({
     } catch (error) {
 
       alert(error.message)
+
+    }
+
+  }
+
+
+  /* =========================================================
+     NUEVO USUARIO
+     ========================================================= */
+
+  function prepararNuevo() {
+
+    limpiarFormulario()
+
+    cambiarModoFormulario('nuevo')
+
+
+    /* Cliente elegido de entrada */
+
+    const rolCliente =
+      roles.find(
+        (rol) =>
+          rol.nombre === 'Cliente'
+      )
+
+    cambiarIdRol(
+      rolCliente
+        ? String(rolCliente.id_rol)
+        : ''
+    )
+
+  }
+
+
+  async function crearNuevoUsuario(evento) {
+
+    evento.preventDefault()
+
+
+    /* Evita crear el usuario dos veces con doble clic */
+
+    if (guardando) {
+
+      return
+
+    }
+
+
+    try {
+
+      cambiarGuardando(true)
+
+
+      await crearUsuario({
+
+        id_rol:
+          Number(idRol),
+
+        nombre:
+          nombre,
+
+        apellido:
+          apellido,
+
+        correo:
+          correo,
+
+        telefono:
+          telefono,
+
+        contrasena:
+          contrasena
+
+      })
+
+
+      alert(
+        'Usuario creado correctamente.'
+      )
+
+
+      limpiarFormulario()
+
+
+      await cargarUsuarios()
+
+    } catch (error) {
+
+      alert(error.message)
+
+    } finally {
+
+      cambiarGuardando(false)
 
     }
 
@@ -509,13 +646,15 @@ function UsuariosAdmin({
           <section className="formulario-producto-admin">
 
             <h2>
-              {usuarioEditar
+              {modoFormulario === 'editar'
                 ? 'Editar usuario'
-                : 'Selecciona un usuario'}
+                : modoFormulario === 'nuevo'
+                  ? 'Nuevo usuario'
+                  : 'Selecciona un usuario'}
             </h2>
 
 
-            {usuarioEditar ? (
+            {modoFormulario === 'editar' && usuarioEditar && (
 
               <form
                 onSubmit={
@@ -639,11 +778,203 @@ function UsuariosAdmin({
 
               </form>
 
-            ) : (
+            )}
 
-              <p>
-                Presiona EDITAR en un usuario para modificar sus datos.
-              </p>
+
+            {modoFormulario === 'nuevo' && (
+
+              <form
+                onSubmit={
+                  crearNuevoUsuario
+                }
+              >
+
+                <label htmlFor="nombreNuevo">
+                  Nombre
+                </label>
+
+                <input
+                  id="nombreNuevo"
+                  type="text"
+                  maxLength={100}
+                  value={nombre}
+                  onChange={(evento) =>
+                    cambiarNombre(
+                      evento.target.value
+                    )
+                  }
+                  required
+                />
+
+
+                <label htmlFor="apellidoNuevo">
+                  Apellido
+                </label>
+
+                <input
+                  id="apellidoNuevo"
+                  type="text"
+                  maxLength={100}
+                  value={apellido}
+                  onChange={(evento) =>
+                    cambiarApellido(
+                      evento.target.value
+                    )
+                  }
+                  required
+                />
+
+
+                <label htmlFor="correoNuevo">
+                  Correo electrónico
+                </label>
+
+                <input
+                  id="correoNuevo"
+                  type="email"
+                  maxLength={150}
+                  value={correo}
+                  onChange={(evento) =>
+                    cambiarCorreo(
+                      evento.target.value
+                    )
+                  }
+                  required
+                />
+
+
+                <label htmlFor="telefonoNuevo">
+                  Teléfono (opcional, 10 dígitos)
+                </label>
+
+                <input
+                  id="telefonoNuevo"
+                  type="tel"
+                  value={telefono}
+                  onChange={(evento) =>
+                    cambiarTelefono(
+                      evento.target.value
+                    )
+                  }
+                />
+
+
+                <label htmlFor="contrasenaNueva">
+                  Contraseña temporal (mínimo 8 caracteres)
+                </label>
+
+                <input
+                  id="contrasenaNueva"
+                  type={
+                    mostrarContrasena
+                      ? 'text'
+                      : 'password'
+                  }
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={72}
+                  value={contrasena}
+                  onChange={(evento) =>
+                    cambiarContrasena(
+                      evento.target.value
+                    )
+                  }
+                  required
+                />
+
+
+                <label className="casilla-admin">
+
+                  <input
+                    type="checkbox"
+                    checked={mostrarContrasena}
+                    onChange={(evento) =>
+                      cambiarMostrarContrasena(
+                        evento.target.checked
+                      )
+                    }
+                  />
+
+                  Mostrar contraseña
+
+                </label>
+
+
+                <label htmlFor="rolNuevo">
+                  Rol
+                </label>
+
+                <select
+                  id="rolNuevo"
+                  value={idRol}
+                  onChange={(evento) =>
+                    cambiarIdRol(
+                      evento.target.value
+                    )
+                  }
+                  required
+                >
+
+                  {rolesAlta.map((rol) => (
+
+                    <option
+                      key={rol.id_rol}
+                      value={rol.id_rol}
+                    >
+                      {rol.nombre}
+                    </option>
+
+                  ))}
+
+                </select>
+
+
+                <button
+                  className="boton-guardar-admin"
+                  type="submit"
+                  disabled={guardando}
+                >
+                  {guardando
+                    ? 'CREANDO USUARIO...'
+                    : 'CREAR USUARIO'}
+                </button>
+
+
+                <button
+                  className="boton-cancelar-admin"
+                  type="button"
+                  onClick={
+                    limpiarFormulario
+                  }
+                  disabled={guardando}
+                >
+                  CANCELAR
+                </button>
+
+              </form>
+
+            )}
+
+
+            {!modoFormulario && (
+
+              <>
+
+                <p>
+                  Presiona EDITAR en un usuario para modificar sus datos, o crea una cuenta nueva.
+                </p>
+
+                <button
+                  className="boton-guardar-admin"
+                  type="button"
+                  onClick={
+                    prepararNuevo
+                  }
+                >
+                  NUEVO USUARIO
+                </button>
+
+              </>
 
             )}
 

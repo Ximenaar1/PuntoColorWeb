@@ -152,29 +152,6 @@
 
 
 /* =========================================================
-   PAYPAL DESHABILITADO
-   ========================================================= */
-
-.paypal-deshabilitado {
-  opacity: 0.55;
-
-  cursor: not-allowed;
-}
-
-
-.paypal-deshabilitado > span {
-  padding: 5px 8px;
-
-  background: #eeeeF2;
-
-  border-radius: 7px;
-
-  font-size: 8px;
-  font-weight: bold;
-}
-
-
-/* =========================================================
    AVISO
    ========================================================= */
 
@@ -400,74 +377,29 @@
 }
 
 
-/* ============================================
-   CORRECCIÓN DE CONTRASTE - PANTALLA DE PAGO
-   ============================================ */
+/* Contraste de pago en modo claro y oscuro. Las tarjetas siguen blancas. */
+.pagina-pago .encabezado-pago h1 { color: #24242f !important; }
+.pagina-pago .encabezado-pago p { color: #515164 !important; }
+.pagina-pago .encabezado-pago > span { color: #d40056 !important; }
 
-/* Encabezado sobre el fondo oscuro */
-.pagina-pago .encabezado-pago h1 {
-  color: #ffffff !important;
-}
+body.modo-oscuro .pagina-pago .encabezado-pago h1 { color: #ffffff !important; }
+body.modo-oscuro .pagina-pago .encabezado-pago p { color: #e5e7eb !important; }
+body.modo-oscuro .pagina-pago .encabezado-pago > span { color: #ff4d88 !important; }
 
-.pagina-pago .encabezado-pago p {
-  color: #e5e7eb !important;
-}
-
-.pagina-pago .encabezado-pago > span {
-  color: #ff0066 !important;
-}
-
-/* Tarjetas blancas */
 .pagina-pago .metodos-pago,
-.pagina-pago .resumen-pago {
-  background-color: #ffffff;
-  color: #111827 !important;
-}
-
-/* Títulos de las tarjetas */
+.pagina-pago .resumen-pago { background: #ffffff; color: #111827 !important; }
 .pagina-pago .metodos-pago h2,
-.pagina-pago .resumen-pago h2 {
-  color: #111827 !important;
-}
-
-/* Descripción de los métodos de pago */
-.pagina-pago .metodo-pago p {
-  color: #525d70 !important;
-}
-
-/* Nombres de los métodos de pago */
-.pagina-pago .metodo-pago strong {
-  color: #111827 !important;
-}
-
-/* Resumen: nombres de productos y precios */
+.pagina-pago .resumen-pago h2,
+.pagina-pago .metodo-pago strong,
 .pagina-pago .resumen-pago .productos-pago strong,
-.pagina-pago .resumen-pago .linea-resumen-pago strong {
-  color: #111827 !important;
-}
-
-/* Resumen: cantidades, subtotal y envío */
+.pagina-pago .resumen-pago .linea-resumen-pago strong { color: #111827 !important; }
+.pagina-pago .metodo-pago p,
 .pagina-pago .resumen-pago .productos-pago small,
 .pagina-pago .resumen-pago .linea-resumen-pago span,
-.pagina-pago .resumen-pago .total-pago span {
-  color: #4b5563 !important;
-}
+.pagina-pago .resumen-pago .total-pago span { color: #4b5563 !important; }
+.pagina-pago .resumen-pago .total-pago strong { color: #e6005c !important; }
 
-/* Total final en rosa */
-.pagina-pago .resumen-pago .total-pago strong {
-  color: #f50065 !important;
-}
-
-/* Aviso de pago: conservar fondo oscuro */
-.pagina-pago .aviso-pago p {
-  color: #f3f4f6 !important;
-}
-
-.pagina-pago .aviso-pago strong {
-  color: #ff4d88 !important;
-}
-
-/* Mantener apariencia deshabilitada de PayPal */
-.pagina-pago .paypal-deshabilitado {
-  opacity: 0.55;
-}
+/* Aviso rosado: texto oscuro en ambos modos para que siempre sea legible. */
+.pagina-pago .aviso-pago { background: #fff0f6 !important; }
+.pagina-pago .aviso-pago strong { color: #d40056 !important; }
+.pagina-pago .aviso-pago p { color: #424252 !important; }
