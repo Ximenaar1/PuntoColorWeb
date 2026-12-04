@@ -50,10 +50,19 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
       if (!v || acumulado > Number(v.stock)) return setError('La cantidad solicitada supera el stock disponible.')
       cantidades.set(id, acumulado)
       for (const archivo of [item.frente, item.espalda]) {
-        if (archivo && (archivo.size > 3 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(archivo.type))) {
-          return setError('Utiliza imágenes PNG, JPG o WEBP de máximo 3 MB.')
+        if (
+          archivo &&
+          (
+            archivo.size > 50 * 1024 * 1024 ||
+            !['image/png', 'image/jpeg', 'image/webp'].includes(archivo.type)
+          )
+        ) {
+          return setError(
+            'Utiliza imágenes PNG, JPG o WEBP de máximo 50 MB.'
+          )
         }
       }
+
     }
     setCargando(true)
     try {
@@ -144,11 +153,11 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
                   <input type="number" min="1" step="1" required value={item.cantidad}
                     onChange={e => cambiar(item.clave, 'cantidad', e.target.value)} />
                 </label>
-                <label>Imagen frontal (opcional, máximo 3 MB)
+                <label>Imagen frontal (opcional, máximo 50 MB)
                   <input type="file" accept="image/png,image/jpeg,image/webp"
                     onChange={e => cambiar(item.clave, 'frente', e.target.files?.[0] || null)} />
                 </label>
-                <label>Imagen posterior (opcional, máximo 3 MB)
+                <label>Imagen posterior (opcional, máximo 50 MB)
                   <input type="file" accept="image/png,image/jpeg,image/webp"
                     onChange={e => cambiar(item.clave, 'espalda', e.target.files?.[0] || null)} />
                 </label>
