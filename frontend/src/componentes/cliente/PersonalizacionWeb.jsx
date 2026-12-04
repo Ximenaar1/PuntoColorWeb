@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { usarSesion } from '../../contexto/SesionContexto.jsx'
 import { obtenerVariantes, crearPedidoPersonalizadoRegistrado, cargarDisenosRegistrado } from '../../servicios/api.js'
+import VistaPreviaDiseno from './VistaPreviaDiseno.jsx'
+import { soloLlevaFrente, MENSAJE_SOLO_FRENTE } from '../../servicios/imagenesProductos.js'
 import '../../estilos/pedido-invitado.css'
 
 const nuevo = () => ({ clave: crypto.randomUUID(), id_variante: '', cantidad: 1, frente: null, espalda: null })
@@ -30,8 +32,16 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
       ? cantidad * (Number(v.precio_base) + Number(v.precio_adicional || 0)) : 0)
   }, 0)
 
+  const buscarVariante = id => variantes.find(v => Number(v.id_variante) === Number(id))
+
   function cambiar(clave, campo, valor) {
-    setItems(lista => lista.map(i => i.clave === clave ? { ...i, [campo]: valor } : i))
+    setItems(lista => lista.map(i => {
+      if (i.clave !== clave) return i
+      const actualizado = { ...i, [campo]: valor }
+      // Productos que solo llevan diseño al frente: se descarta la espalda elegida antes.
+      if (campo === 'id_variante' && soloLlevaFrente(buscarVariante(valor))) actualizado.espalda = null
+      return actualizado
+    }))
   }
 
   async function enviar(e) {
@@ -41,6 +51,9 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
     if (!usuarioActivo) return setError('Inicia sesión para solicitar productos personalizados desde la web.')
     if (items.some(i => !i.id_variante || !Number.isInteger(Number(i.cantidad)) || Number(i.cantidad) <= 0)) {
       return setError('Selecciona una variante y una cantidad válida en cada producto.')
+    }
+    if (items.some(i => i.espalda && soloLlevaFrente(buscarVariante(i.id_variante)))) {
+      return setError(MENSAJE_SOLO_FRENTE)
     }
     const cantidades = new Map()
     for (const item of items) {
@@ -157,10 +170,19 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
                   <input type="file" accept="image/png,image/jpeg,image/webp"
                     onChange={e => cambiar(item.clave, 'frente', e.target.files?.[0] || null)} />
                 </label>
-                <label>Imagen posterior (opcional, máximo 50 MB)
-                  <input type="file" accept="image/png,image/jpeg,image/webp"
-                    onChange={e => cambiar(item.clave, 'espalda', e.target.files?.[0] || null)} />
-                </label>
+                {soloLlevaFrente(buscarVariante(item.id_variante)) ? (
+                  <small>{MENSAJE_SOLO_FRENTE}</small>
+                ) : (
+                  <label>Imagen posterior (opcional, máximo 50 MB)
+                    <input type="file" accept="image/png,image/jpeg,image/webp"
+                      onChange={e => cambiar(item.clave, 'espalda', e.target.files?.[0] || null)} />
+                  </label>
+                )}
+                <VistaPreviaDiseno
+                  variante={buscarVariante(item.id_variante)}
+                  frente={item.frente}
+                  espalda={item.espalda}
+                />
                 {items.length > 1 && <button type="button" onClick={() => setItems(lista => lista.filter(i => i.clave !== item.clave))}>Quitar producto</button>}
               </fieldset>
             ))}
@@ -175,7 +197,8 @@ export default function PersonalizacionWeb({ cambiarVentana }) {
   <strong>Importante:</strong>
   <p>
     Los pedidos en línea incluyen únicamente estampado DTF
-    grande al frente y/o en la espalda.
+    grande al frente y/o en la espalda. Las gorras y los hoodies
+    solo llevan diseño al frente.
   </p>
   <p>
     Para estampados pequeños, mangas, nombres individuales,

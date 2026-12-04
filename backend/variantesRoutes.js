@@ -1,6 +1,7 @@
 
 const express = require('express')
 const conexion = require('./db')
+const { soloLlevaFrente } = require('./reglasProductos')
 
 const router = express.Router()
 
@@ -145,7 +146,11 @@ router.get('/variantes', async (req, res) => {
         pv.id_variante
     `)
 
-    res.json(variantes)
+    // La pantalla usa solo_frente para ocultar la imagen de espalda.
+    res.json(variantes.map(v => ({
+      ...v,
+      solo_frente: soloLlevaFrente(v.producto)
+    })))
 
   } catch (error) {
     console.error('Error obteniendo variantes:', error)

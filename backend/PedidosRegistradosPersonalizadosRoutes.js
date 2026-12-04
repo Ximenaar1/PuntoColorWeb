@@ -13,6 +13,7 @@ const crypto = require('node:crypto')
 const { rateLimit } = require('express-rate-limit')
 const db = require('./db')
 const { autenticar } = require('./sesionFirmada')
+const { soloLlevaFrente, MENSAJE_SOLO_FRENTE } = require('./reglasProductos')
 
 const router = express.Router()
 const limitar = rateLimit({ windowMs: 15 * 60 * 1000, limit: 80, standardHeaders: 'draft-7', legacyHeaders: false })
@@ -145,10 +146,18 @@ router.post('/registrados/personalizados/:pedido/:detalle/disenos', limitar, aut
       tx = await db.getConnection()
       await tx.beginTransaction()
       const [existe] = await tx.query(`
-        SELECT d.id_detalle FROM detalle_pedido d JOIN pedido p ON p.id_pedido=d.id_pedido
-        WHERE d.id_detalle=? AND p.id_pedido=? AND p.id_usuario=? FOR UPDATE
+        SELECT d.id_detalle, pr.nombre AS producto
+        FROM detalle_pedido d
+        JOIN pedido p ON p.id_pedido=d.id_pedido
+        JOIN producto_variante v ON v.id_variante=d.id_variante
+        JOIN producto pr ON pr.id_producto=v.id_producto
+        WHERE d.id_detalle=? AND p.id_pedido=? AND p.id_usuario=? FOR UPDATE OF d, p
       `, [idDetalle, idPedido, req.idUsuario])
       if (!existe.length) throw fallo('No puedes modificar este pedido.', 403)
+      // Regla de negocio: algunos productos (gorras, hoodies) solo llevan diseño al frente.
+      if (soloLlevaFrente(existe[0].producto) &&validados.some(v => v.posicion === 'espalda')) {
+        throw fallo(MENSAJE_SOLO_FRENTE)
+      }
       const carpeta = path.join(__dirname, 'archivos_privados', 'pedidos', String(idPedido))
       await fs.mkdir(carpeta, { recursive: true })
       for (const { posicion, archivo, extension } of validados) {
