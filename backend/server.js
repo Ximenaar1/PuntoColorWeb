@@ -33,6 +33,8 @@ const pagosRoutes =
 const pedidosEstadoRoutes =
   require('./pedidosEstadoRoutes')
 
+const reportesRoutes = require('./reportesRoutes')
+
 
 /* =========================================================
    CONFIGURACIÓN
@@ -70,6 +72,8 @@ app.use(
   '/api',
   pedidosEstadoRoutes
 )
+
+app.use('/api', reportesRoutes)
 
 
 /* =========================================================

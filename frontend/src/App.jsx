@@ -35,6 +35,8 @@ import PedidosAdmin from './componentes/administrador/PedidosAdmin.jsx'
 
 import PagosAdmin from './componentes/administrador/PagosAdmin.jsx'
 
+import ReportesAdmin from './componentes/administrador/ReportesAdmin.jsx'
+
 import Pago from './componentes/cliente/Pago.jsx'
 
 import UsuariosAdmin from './componentes/administrador/UsuariosAdmin.jsx'
@@ -431,6 +433,17 @@ function App() {
         administradorActivo && (
 
         <PagosAdmin
+          cambiarVentana={cambiarVentana}
+          cerrarSesion={cerrarSesionAdministrador}
+        />
+
+      )}
+
+
+      {ventana === 'reportesAdmin' &&
+        administradorActivo && (
+
+        <ReportesAdmin
           cambiarVentana={cambiarVentana}
           cerrarSesion={cerrarSesionAdministrador}
         />

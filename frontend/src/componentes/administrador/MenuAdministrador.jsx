@@ -120,6 +120,11 @@ function MenuAdministrador({
         </button>
 
 
+        <button type="button" onClick={() => cambiarVentana('reportesAdmin')}>
+          REPORTES Y ESTADÍSTICAS
+        </button>
+
+
         <button
           type="button"
           onClick={() =>
