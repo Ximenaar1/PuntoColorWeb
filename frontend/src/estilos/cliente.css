@@ -603,3 +603,27 @@
 .pc-nota-imagen {font-size:12px;opacity:.75;margin:0 0 20px;}
 .pc-foto-carrito {width:90px;height:90px;margin-bottom:8px;}
 @media(max-width:600px){.pc-foto-detalle{height:220px}.pc-foto-catalogo{height:170px}.pc-foto-inicio{height:110px}}
+
+
+/* Botón para regresar al panel administrativo */
+
+.boton-panel-administrador {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 12px;
+  background-color: #e90068;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.boton-panel-administrador:hover {
+  background-color: #b90052;
+}
+
+.boton-panel-administrador:focus-visible {
+  outline: 3px solid #6c5ce7;
+  outline-offset: 3px;
+}

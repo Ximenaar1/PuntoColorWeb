@@ -59,8 +59,23 @@ import SeguimientoInvitado from './componentes/cliente/SeguimientoInvitado.jsx'
 
 function App() {
 
-  const [ventana, cambiarVentana] =
-    useState('inicio')
+
+  const [ventana, cambiarVentana] = useState(() => {
+    try {
+      const usuarioGuardado = JSON.parse(
+        sessionStorage.getItem('usuarioPuntoColor') || 'null'
+      )
+
+      if (usuarioGuardado?.rol === 'Administrador') {
+        return 'panelAdministrador'
+      }
+    } catch (error) {
+      console.error('Error al recuperar la sesión:', error)
+    }
+
+    return 'inicio'
+  })
+
 
 
   const {
