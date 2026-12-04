@@ -448,6 +448,21 @@ export async function registrarPagoAdmin(
 
 }
 
+
+/* =========================================================
+   ESTADÍSTICAS
+   ========================================================= */
+
+export async function obtenerEstadisticasAdmin(
+  mes
+) {
+
+  return hacerPeticion(
+    `/estadisticas?mes=${encodeURIComponent(mes)}`
+  )
+
+}
+
 export async function cambiarEstadoPedido(
   idPedido,
   estado

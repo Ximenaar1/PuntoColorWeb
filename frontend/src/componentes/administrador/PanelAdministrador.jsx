@@ -137,6 +137,27 @@ function PanelAdministrador({
             <button
               type="button"
               className="tarjeta-panel-administrador"
+              onClick={() => cambiarVentana('estadisticasAdmin')}
+            >
+
+              <span>
+                ESTADÍSTICAS
+              </span>
+
+              <strong>
+                Estadísticas
+              </strong>
+
+              <p>
+                Consulta ingresos, productos más vendidos y pedidos por cobrar.
+              </p>
+
+            </button>
+
+
+            <button
+              type="button"
+              className="tarjeta-panel-administrador"
               onClick={() => cambiarVentana('usuariosAdmin')}
             >
 

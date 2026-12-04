@@ -124,6 +124,18 @@ function MenuAdministrador({
           type="button"
           onClick={() =>
             cambiarVentana(
+              'estadisticasAdmin'
+            )
+          }
+        >
+          ESTADÍSTICAS
+        </button>
+
+
+        <button
+          type="button"
+          onClick={() =>
+            cambiarVentana(
               'usuariosAdmin'
             )
           }

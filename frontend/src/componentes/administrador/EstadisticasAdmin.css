@@ -1,0 +1,306 @@
+/* =========================================================
+   COLORES (CLARO Y OSCURO)
+   ========================================================= */
+
+.estadisticas-admin {
+  --est-superficie: #ffffff;
+  --est-borde: #e8e8ee;
+  --est-fondo-suave: #f6f6f9;
+  --est-texto: #23232e;
+  --est-texto-suave: #777783;
+  --est-acento: #ee0060;
+  --est-error-fondo: #fff0f6;
+}
+
+body.modo-oscuro .estadisticas-admin {
+  --est-superficie: #1b1e27;
+  --est-borde: #30333d;
+  --est-fondo-suave: #232632;
+  --est-texto: #f2f2f5;
+  --est-texto-suave: #b9bac3;
+  --est-acento: #ff4d8f;
+  --est-error-fondo: #2b1721;
+}
+
+
+/* =========================================================
+   ENCABEZADO Y FILTRO DE MES
+   ========================================================= */
+
+.encabezado-estadisticas {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.filtro-estadisticas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filtro-estadisticas label {
+  color: var(--est-texto-suave);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.filtro-estadisticas input {
+  padding: 11px 13px;
+  border: 1px solid var(--est-borde);
+  border-radius: 9px;
+  background: var(--est-superficie);
+  color: var(--est-texto);
+  font-size: 14px;
+  outline: none;
+}
+
+.filtro-estadisticas input:focus {
+  border-color: var(--est-acento);
+}
+
+/* El calendario del navegador también en oscuro */
+body.modo-oscuro .filtro-estadisticas input {
+  color-scheme: dark;
+}
+
+.boton-actualizar-estadisticas {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 9px;
+  background: #24242f;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.modo-oscuro .boton-actualizar-estadisticas {
+  background: #343846;
+}
+
+.boton-actualizar-estadisticas:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   TARJETAS
+   ========================================================= */
+
+.tarjetas-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin: 30px 0;
+}
+
+.tarjetas-estadisticas article {
+  background: var(--est-superficie);
+  border: 1px solid var(--est-borde);
+  border-radius: 15px;
+  padding: 22px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+}
+
+.tarjetas-estadisticas article > span {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--est-texto-suave);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.tarjetas-estadisticas article > strong {
+  display: block;
+  color: var(--est-texto);
+  font-size: 27px;
+}
+
+.tarjetas-estadisticas article p {
+  margin: 7px 0 0;
+  color: var(--est-texto-suave);
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   CAJAS DE GRÁFICAS
+   ========================================================= */
+
+.rejilla-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.rejilla-ancha {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.caja-estadisticas {
+  background: var(--est-superficie);
+  border: 1px solid var(--est-borde);
+  border-radius: 15px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+.rejilla-estadisticas .caja-estadisticas {
+  margin-bottom: 0;
+}
+
+.caja-estadisticas h2 {
+  margin: 0;
+  color: var(--est-texto);
+  font-size: 17px;
+}
+
+.nota-estadisticas {
+  margin: 5px 0 16px;
+  color: var(--est-texto-suave);
+  font-size: 12px;
+}
+
+.vacio-estadisticas {
+  padding: 30px;
+  text-align: center;
+  color: var(--est-texto-suave);
+}
+
+.error-estadisticas {
+  padding: 14px 18px;
+  border-radius: 11px;
+  background: var(--est-error-fondo);
+  color: var(--est-texto);
+  border-left: 4px solid var(--est-acento);
+}
+
+
+/* =========================================================
+   TOOLTIP
+   ========================================================= */
+
+.tooltip-estadisticas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--est-borde);
+  border-radius: 9px;
+  background: var(--est-superficie);
+  color: var(--est-texto);
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.tooltip-estadisticas span {
+  color: var(--est-texto-suave);
+}
+
+.tooltip-estadisticas b {
+  color: var(--est-texto);
+}
+
+
+/* =========================================================
+   TABLAS
+   ========================================================= */
+
+.datos-estadisticas {
+  margin-top: 12px;
+  color: var(--est-texto-suave);
+  font-size: 12px;
+}
+
+.datos-estadisticas summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.datos-estadisticas table,
+.tabla-cobrar {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--est-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.datos-estadisticas table {
+  margin-top: 10px;
+}
+
+.datos-estadisticas th,
+.datos-estadisticas td,
+.tabla-cobrar th,
+.tabla-cobrar td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--est-borde);
+  text-align: left;
+}
+
+.datos-estadisticas th,
+.tabla-cobrar th {
+  background: var(--est-fondo-suave);
+  color: var(--est-texto-suave);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.tabla-cobrar-contenedor {
+  overflow-x: auto;
+}
+
+.tabla-cobrar {
+  min-width: 760px;
+  font-size: 13px;
+}
+
+.tabla-cobrar .numero {
+  text-align: right;
+}
+
+.tipo-cliente {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--est-fondo-suave);
+  color: var(--est-texto-suave);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.saldo-cobrar {
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+  .tarjetas-estadisticas {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .rejilla-estadisticas,
+  .rejilla-ancha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@media (max-width: 650px) {
+
+  .tarjetas-estadisticas {
+    grid-template-columns: 1fr;
+  }
+
+}

@@ -21,7 +21,7 @@ router.use((req,res,next)=>{
   const ruta=req.path.toLowerCase().replace(/\/+$/, '')
   const metodo=req.method
   if(metodo==='OPTIONS') return next()
-  const admin = /^\/(usuarios|pagos|disenos)(\/|$)/.test(ruta) ||
+  const admin = /^\/(usuarios|pagos|disenos|estadisticas)(\/|$)/.test(ruta) ||
     (ruta==='/pedidos' && ['GET','HEAD'].includes(metodo)) ||
     /^\/pedidos\/[^/]+\/estado$/.test(ruta) ||
     (!['GET','HEAD'].includes(metodo) && /^\/(categorias|productos|variantes|tallas|colores|publicos|cortes)(\/|$)/.test(ruta))
