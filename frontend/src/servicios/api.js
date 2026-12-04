@@ -5,40 +5,33 @@ const URL_API = 'http://localhost:3000/api'
    FUNCIÓN GENERAL PARA PETICIONES
    ========================================================= */
 
-async function hacerPeticion(
-  ruta,
-  opciones = {}
-) {
 
-  const respuesta = await fetch(
-    `${URL_API}${ruta}`,
-    {
-      headers: {
-        'Content-Type': 'application/json',
-        ...opciones.headers
-      },
+async function hacerPeticion(ruta, opciones = {}) {
+  const token = sessionStorage.getItem('tokenPuntoColor')
 
-      ...opciones
+  const {
+    headers: encabezados = {},
+    ...otrasOpciones
+  } = opciones
+
+  const respuesta = await fetch(`${URL_API}${ruta}`, {
+    ...otrasOpciones,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...encabezados
     }
-  )
+  })
 
-
-  const datos =
-    await respuesta.json()
-
+  const datos = await respuesta.json()
 
   if (!respuesta.ok) {
-
     throw new Error(
-      datos.mensaje ||
-      'Ocurrió un error.'
+      datos.mensaje || 'Ocurrió un error.'
     )
-
   }
 
-
   return datos
-
 }
 
 

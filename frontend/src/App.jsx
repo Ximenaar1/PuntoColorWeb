@@ -35,6 +35,8 @@ import PedidosAdmin from './componentes/administrador/PedidosAdmin.jsx'
 
 import PagosAdmin from './componentes/administrador/PagosAdmin.jsx'
 
+import ReportesAdmin from './componentes/administrador/ReportesAdmin.jsx'
+
 import Pago from './componentes/cliente/Pago.jsx'
 
 import UsuariosAdmin from './componentes/administrador/UsuariosAdmin.jsx'
@@ -57,8 +59,23 @@ import SeguimientoInvitado from './componentes/cliente/SeguimientoInvitado.jsx'
 
 function App() {
 
-  const [ventana, cambiarVentana] =
-    useState('inicio')
+
+  const [ventana, cambiarVentana] = useState(() => {
+    try {
+      const usuarioGuardado = JSON.parse(
+        sessionStorage.getItem('usuarioPuntoColor') || 'null'
+      )
+
+      if (usuarioGuardado?.rol === 'Administrador') {
+        return 'panelAdministrador'
+      }
+    } catch (error) {
+      console.error('Error al recuperar la sesión:', error)
+    }
+
+    return 'inicio'
+  })
+
 
 
   const {
@@ -431,6 +448,17 @@ function App() {
         administradorActivo && (
 
         <PagosAdmin
+          cambiarVentana={cambiarVentana}
+          cerrarSesion={cerrarSesionAdministrador}
+        />
+
+      )}
+
+
+      {ventana === 'reportesAdmin' &&
+        administradorActivo && (
+
+        <ReportesAdmin
           cambiarVentana={cambiarVentana}
           cerrarSesion={cerrarSesionAdministrador}
         />

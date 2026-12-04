@@ -43,6 +43,16 @@ function Encabezado({ cambiarVentana }) {
                 </small>
               </div>
 
+              {usuarioActivo?.rol === 'Administrador' && (
+                <button
+                  type="button"
+                  className="boton-panel-administrador"
+                  onClick={() => cambiarVentana('panelAdministrador')}
+                >
+                  PANEL ADMINISTRADOR
+                </button>
+              )}
+
               <button
                 className="boton-cerrar-sesion-cliente"
                 type="button"

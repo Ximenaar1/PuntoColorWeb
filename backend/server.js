@@ -16,6 +16,8 @@ const { autenticar } = require('./sesionFirmada')
 const { crearToken } = require('./sesionFirmada')
 const pedidosRegistradosPersonalizados = require('./PedidosRegistradosPersonalizadosRoutes')
 
+const seguridadRoutes = require('./seguridadRoutes')
+
 // Compras y seguimiento sin cuenta
 const pedidosInvitadosRoutes = require('./PedidosInvitadosRoutes')
 
@@ -33,6 +35,8 @@ const pagosRoutes =
 const pedidosEstadoRoutes =
   require('./pedidosEstadoRoutes')
 
+const reportesRoutes = require('./reportesRoutes')
+
 
 /* =========================================================
    CONFIGURACIÓN
@@ -47,6 +51,8 @@ const PUERTO =
 app.use(cors())
 
 app.use(express.json())
+// Validar sesión y permisos antes de procesar rutas protegidas.
+app.use('/api', seguridadRoutes)
 
 app.use('/api', pedidosInvitadosRoutes)
 app.use('/api', pedidosRegistradosPersonalizados)
@@ -70,6 +76,8 @@ app.use(
   '/api',
   pedidosEstadoRoutes
 )
+
+app.use('/api', reportesRoutes)
 
 
 /* =========================================================
