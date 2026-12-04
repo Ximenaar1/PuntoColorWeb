@@ -12,10 +12,14 @@ import {
 
 import './MisPedidosDetalle.css'
 
+import TarjetaDatosBancarios from './TarjetaDatosBancarios.jsx'
+
 
 function MisPedidos({
   cambiarVentana,
-  usuarioActivo
+  usuarioActivo,
+  idPedidoNuevo,
+  limpiarPedidoNuevo
 }) {
 
   const [pedidos, cambiarPedidos] = useState([])
@@ -82,6 +86,34 @@ function MisPedidos({
     cargarPedidos()
 
   }, [usuarioActivo])
+
+
+  /* =========================================================
+     ABRIR EL PEDIDO RECIÉN CREADO
+     ========================================================= */
+
+  /*
+    Si venimos de confirmar un pedido en Pago,
+    abrimos su detalle como confirmación.
+  */
+
+  useEffect(() => {
+
+    if (
+      !idPedidoNuevo ||
+      !usuarioActivo
+    ) {
+
+      return
+
+    }
+
+
+    limpiarPedidoNuevo(null)
+
+    verDetalle(idPedidoNuevo)
+
+  }, [idPedidoNuevo, usuarioActivo, limpiarPedidoNuevo])
 
 
   /* =========================================================
@@ -173,6 +205,46 @@ function MisPedidos({
         style: 'currency',
         currency: 'MXN'
       }
+    )
+
+  }
+
+
+  /* =========================================================
+     ¿MOSTRAR DATOS BANCARIOS?
+     ========================================================= */
+
+  /*
+    Solo si el pedido se paga por transferencia
+    o depósito y todavía le falta saldo
+    (total - pagado > 0).
+  */
+
+  function mostrarDatosBancarios(pedido) {
+
+    const observaciones =
+      String(
+        pedido.observaciones || ''
+      ).normalize('NFC')
+
+
+    const pagaPorBanco =
+      /Método de pago seleccionado: (Transferencia|Depósito)/
+        .test(observaciones)
+
+
+    const saldoEnCentavos =
+      Math.round(
+        (
+          Number(pedido.total || 0) -
+          Number(pedido.pagado || 0)
+        ) * 100
+      )
+
+
+    return (
+      pagaPorBanco &&
+      saldoEnCentavos > 0
     )
 
   }
@@ -735,6 +807,31 @@ function MisPedidos({
                   </div>
 
                 </div>
+
+
+                {/* DATOS PARA PAGAR */}
+
+                {mostrarDatosBancarios(
+                  detallePedido.pedido
+                ) && (
+
+                  <div className="seccion-detalle-pedido">
+
+                    <h3>
+                      Datos para tu pago
+                    </h3>
+
+                    <TarjetaDatosBancarios
+                      folio={
+                        detallePedido
+                          .pedido
+                          .folio
+                      }
+                    />
+
+                  </div>
+
+                )}
 
 
                 {/* TOTAL */}

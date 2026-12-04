@@ -551,6 +551,30 @@
 }
 
 
+/* Casilla de verificación dentro de un formulario (p. ej. «Mostrar contraseña») */
+
+.formulario-producto-admin .casilla-admin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-top: 0;
+
+  font-weight: normal;
+
+  cursor: pointer;
+}
+
+
+.formulario-producto-admin .casilla-admin input {
+  width: auto;
+
+  padding: 0;
+
+  accent-color: #e6005c;
+}
+
+
 .acciones-producto-admin {
   display: flex;
 

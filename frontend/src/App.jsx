@@ -141,6 +141,18 @@ function App() {
   })
 
 
+  /*
+    Id del pedido recién creado.
+    Mis pedidos lo usa para abrir su detalle
+    como confirmación, y luego lo limpia.
+  */
+
+  const [
+    idPedidoNuevo,
+    cambiarIdPedidoNuevo
+  ] = useState(null)
+
+
   async function cargarCategorias() {
 
     try {
@@ -312,6 +324,8 @@ function App() {
         <MisPedidos
           cambiarVentana={cambiarVentana}
           usuarioActivo={usuarioActivo}
+          idPedidoNuevo={idPedidoNuevo}
+          limpiarPedidoNuevo={cambiarIdPedidoNuevo}
         />
 
       )}
@@ -443,6 +457,7 @@ function App() {
           cambiarVentana={cambiarVentana}
           datosEntrega={datosEntrega}
           cargarVariantes={cargarVariantes}
+          mostrarPedidoNuevo={cambiarIdPedidoNuevo}
         />
       )}
 

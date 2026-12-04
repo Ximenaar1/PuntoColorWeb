@@ -18,11 +18,41 @@ import {
 
 import './Pago.css'
 
+import TarjetaDatosBancarios from './TarjetaDatosBancarios.jsx'
+
+
+/* =========================================================
+   MÉTODOS DE PAGO
+   - entregas: tipos de entrega en los que se puede usar.
+   ========================================================= */
+
+const METODOS_PAGO = [
+  {
+    valor: 'Transferencia',
+    titulo: 'Transferencia bancaria',
+    descripcion: 'Realiza una transferencia por el total de tu pedido.',
+    entregas: ['recoger', 'envio']
+  },
+  {
+    valor: 'Depósito',
+    titulo: 'Depósito',
+    descripcion: 'Registra tu pedido y posteriormente confirma el depósito.',
+    entregas: ['recoger', 'envio']
+  },
+  {
+    valor: 'Efectivo',
+    titulo: 'Efectivo',
+    descripcion: 'Paga en el local al recoger tu pedido.',
+    entregas: ['recoger']
+  }
+]
+
 
 function Pago({
   cambiarVentana,
   datosEntrega,
-  cargarVariantes
+  cargarVariantes,
+  mostrarPedidoNuevo
 }) {
 
   const {
@@ -40,6 +70,40 @@ function Pago({
     metodoPago,
     cambiarMetodoPago
   ] = useState('Transferencia')
+
+
+  /* =========================================================
+     MÉTODOS DISPONIBLES SEGÚN LA ENTREGA
+     ========================================================= */
+
+  const tipoEntregaActual =
+    datosEntrega?.tipo === 'envio'
+      ? 'envio'
+      : 'recoger'
+
+
+  const metodosDisponibles =
+    METODOS_PAGO.filter(
+      (metodo) =>
+        metodo.entregas.includes(
+          tipoEntregaActual
+        )
+    )
+
+
+  /*
+    Si el método guardado ya no aplica a la entrega
+    actual (por ejemplo, Efectivo con envío),
+    se trata como si no hubiera ninguno elegido.
+  */
+
+  const metodoElegido =
+    metodosDisponibles.some(
+      (metodo) =>
+        metodo.valor === metodoPago
+    )
+      ? metodoPago
+      : ''
 
 
   const [
@@ -259,6 +323,17 @@ function Pago({
     }
 
 
+    if (!metodoElegido) {
+
+      alert(
+        'Selecciona un método de pago.'
+      )
+
+      return
+
+    }
+
+
     try {
 
       cambiarProcesando(true)
@@ -328,8 +403,8 @@ function Pago({
           datosEntrega?.fechaRequerida ||
           null,
 
-        observaciones:
-          `Método de pago seleccionado: ${metodoPago}`,
+        metodo_pago:
+          metodoElegido,
 
         detalles:
           detalles
@@ -381,6 +456,23 @@ function Pago({
       alert(
         `Pedido ${folio} creado correctamente.`
       )
+
+
+      /*
+        Al llegar a Mis pedidos se abre el detalle
+        de este pedido, que funciona como confirmación.
+      */
+
+      if (
+        mostrarPedidoNuevo &&
+        resultado.id_pedido
+      ) {
+
+        mostrarPedidoNuevo(
+          resultado.id_pedido
+        )
+
+      }
 
 
       /*
@@ -455,130 +547,53 @@ function Pago({
             </h2>
 
 
-            {/* TRANSFERENCIA */}
+            {/* MÉTODOS SEGÚN LA ENTREGA */}
 
-            <label
-              className={
-                metodoPago ===
-                'Transferencia'
-                  ? 'metodo-pago seleccionado'
-                  : 'metodo-pago'
-              }
-            >
+            {metodosDisponibles.map(
+              (metodo) => (
 
-              <input
-                type="radio"
-                name="metodoPago"
-                value="Transferencia"
-                checked={
-                  metodoPago ===
-                  'Transferencia'
-                }
-                onChange={(evento) =>
-                  cambiarMetodoPago(
-                    evento.target.value
-                  )
-                }
-              />
+                <label
+                  key={metodo.valor}
+                  className={
+                    metodoElegido ===
+                    metodo.valor
+                      ? 'metodo-pago seleccionado'
+                      : 'metodo-pago'
+                  }
+                >
 
-
-              <div>
-
-                <strong>
-                  Transferencia bancaria
-                </strong>
-
-                <p>
-                  Realiza una transferencia por el total de tu pedido.
-                </p>
-
-              </div>
-
-            </label>
+                  <input
+                    type="radio"
+                    name="metodoPago"
+                    value={metodo.valor}
+                    checked={
+                      metodoElegido ===
+                      metodo.valor
+                    }
+                    onChange={(evento) =>
+                      cambiarMetodoPago(
+                        evento.target.value
+                      )
+                    }
+                  />
 
 
-            {/* DEPÓSITO */}
+                  <div>
 
-            <label
-              className={
-                metodoPago ===
-                'Depósito'
-                  ? 'metodo-pago seleccionado'
-                  : 'metodo-pago'
-              }
-            >
+                    <strong>
+                      {metodo.titulo}
+                    </strong>
 
-              <input
-                type="radio"
-                name="metodoPago"
-                value="Depósito"
-                checked={
-                  metodoPago ===
-                  'Depósito'
-                }
-                onChange={(evento) =>
-                  cambiarMetodoPago(
-                    evento.target.value
-                  )
-                }
-              />
+                    <p>
+                      {metodo.descripcion}
+                    </p>
 
+                  </div>
 
-              <div>
+                </label>
 
-                <strong>
-                  Depósito
-                </strong>
-
-                <p>
-                  Registra tu pedido y posteriormente confirma el depósito.
-                </p>
-
-              </div>
-
-            </label>
-
-
-            {/* EFECTIVO */}
-
-            <label
-              className={
-                metodoPago ===
-                'Efectivo'
-                  ? 'metodo-pago seleccionado'
-                  : 'metodo-pago'
-              }
-            >
-
-              <input
-                type="radio"
-                name="metodoPago"
-                value="Efectivo"
-                checked={
-                  metodoPago ===
-                  'Efectivo'
-                }
-                onChange={(evento) =>
-                  cambiarMetodoPago(
-                    evento.target.value
-                  )
-                }
-              />
-
-
-              <div>
-
-                <strong>
-                  Efectivo
-                </strong>
-
-                <p>
-                  Disponible para pedidos con recolección en local.
-                </p>
-
-              </div>
-
-            </label>
+              )
+            )}
 
 
             {/* AVISO */}
@@ -590,10 +605,25 @@ function Pago({
               </strong>
 
               <p>
-                El pedido permanecerá pendiente hasta que el pago sea confirmado.
+                {metodoElegido === 'Efectivo'
+                  ? 'Se requiere el 100 % del pago en el local para iniciar tu pedido.'
+                  : metodoElegido
+                    ? 'Se requiere el 100 % del pago por transferencia o depósito para iniciar tu pedido.'
+                    : 'Selecciona un método de pago para continuar.'}
               </p>
 
             </div>
+
+
+            {/* DATOS BANCARIOS */}
+
+            {['Transferencia', 'Depósito'].includes(
+              metodoElegido
+            ) && (
+
+              <TarjetaDatosBancarios />
+
+            )}
 
           </section>
 

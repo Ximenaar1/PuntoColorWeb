@@ -85,6 +85,21 @@ export async function obtenerUsuarios() {
 }
 
 
+export async function crearUsuario(
+  datos
+) {
+
+  return hacerPeticion(
+    '/usuarios',
+    {
+      method: 'POST',
+      body: JSON.stringify(datos)
+    }
+  )
+
+}
+
+
 export async function obtenerRoles() {
 
   return hacerPeticion(
