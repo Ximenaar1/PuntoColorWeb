@@ -2393,8 +2393,44 @@ app.get(
 
     try {
 
+      /*
+        seguridadRoutes.js ya exige sesión en esta ruta.
+        Si por algún cambio futuro llegara sin usuario,
+        se rechaza en lugar de tronar.
+      */
+
+      if (
+        !req.usuarioActual ||
+        !req.idUsuario
+      ) {
+
+        return res
+          .status(401)
+          .json({
+            mensaje:
+              'Inicia sesión nuevamente para continuar.'
+          })
+
+      }
+
+
       const idPedido =
         Number(req.params.id)
+
+
+      if (
+        !Number.isSafeInteger(idPedido) ||
+        idPedido < 1
+      ) {
+
+        return res
+          .status(400)
+          .json({
+            mensaje:
+              'Pedido inválido.'
+          })
+
+      }
 
 
       /* ================= PEDIDO ================= */
@@ -2498,6 +2534,36 @@ app.get(
       }
 
 
+      /* ================= ¿PUEDE VERLO? ================= */
+
+      /*
+        El administrador ve todos los pedidos.
+        Un cliente solo los suyos. Para un pedido ajeno
+        se responde lo mismo que si no existiera, así
+        no se puede saber qué folios existen.
+      */
+
+      const esAdministrador =
+        req.usuarioActual.rol ===
+        'Administrador'
+
+
+      if (
+        !esAdministrador &&
+        Number(pedidos[0].id_usuario) !==
+          req.idUsuario
+      ) {
+
+        return res
+          .status(404)
+          .json({
+            mensaje:
+              'El pedido no existe.'
+          })
+
+      }
+
+
       /* ================= DETALLES ================= */
 
       const [detalles] =
@@ -2549,11 +2615,7 @@ app.get(
         )
 
 
-      if (req.usuarioActual.rol !== 'Administrador' && Number(pedidos[0].id_usuario) !== req.idUsuario) {
-        return res.status(403).json({ mensaje: 'No puedes consultar este pedido.' })
-      }
-
-      const [disenos] = req.usuarioActual.rol === 'Administrador' ? await conexion.query(`SELECT d.id_diseno,d.id_detalle,d.posicion FROM diseno_pedido d JOIN detalle_pedido dp ON dp.id_detalle=d.id_detalle WHERE dp.id_pedido=?`, [idPedido]) : [[]]
+      const [disenos] = esAdministrador ? await conexion.query(`SELECT d.id_diseno,d.id_detalle,d.posicion FROM diseno_pedido d JOIN detalle_pedido dp ON dp.id_detalle=d.id_detalle WHERE dp.id_pedido=?`, [idPedido]) : [[]]
       for (const detalle of detalles) detalle.disenos = disenos.filter(d => d.id_detalle === detalle.id_detalle)
 
       res.json({
