@@ -30,6 +30,9 @@ Proyecto de equipo de la materia **Ingeniería de Software** del Instituto Tecno
 - El stock se descuenta al crear el pedido, dentro de una transacción (si algo falla, no se guarda nada).
 - Un pedido con envío debe traer dirección de entrega.
 - El pedido se bloquea mientras se registra un pago o se cambia su estado, para evitar pagos duplicados por doble clic.
+- Las gorras y los hoodies solo llevan diseño al frente.
+- La vista previa limita el diseño a la zona de impresión de cada prenda (pecho o espalda; en la gorra y el hoodie, el frente), igual que el área que se puede imprimir en el taller.
+- Los pedidos como invitado son solo de playeras, máximo 2 piezas.
 
 ## Tecnologías
 
@@ -132,6 +135,33 @@ Abre `http://localhost:5173` en el navegador.
 
 > Los usuarios de prueba del archivo `.sql` no pueden iniciar sesión (sus contraseñas no están cifradas con bcrypt). Para probar como administrador usa el que crea `crearAdmin.js`, y para probar como cliente crea una cuenta desde **Registrarme**.
 
+### Fotos para la vista previa del diseño
+
+Al personalizar, el cliente ve su diseño sobre la prenda (`frontend/src/componentes/cliente/VistaPreviaDiseno.jsx`). Si existen, se usan estas fotos:
+
+```
+frontend/public/imagenes/productos/vista-previa/<prenda>-frente.png
+frontend/public/imagenes/productos/vista-previa/<prenda>-espalda.png
+```
+
+`<prenda>` es una de: `playera-peso-completo`, `playera-peso-medio`, `hoodie`, `sudadera`, `gorra`. Para un producto nuevo es su nombre en minúsculas, sin acentos y con guiones (por ejemplo «Taza 11 oz» → `taza-11-oz`). Ese producto también puede tener su foto de catálogo en `frontend/public/imagenes/productos/<prenda>.jpg`, y su diseño se coloca en una zona genérica centrada.
+
+Cómo deben ser:
+- PNG con **fondo transparente** (si el fondo es blanco, también se pinta del color de la prenda).
+- Prenda **blanca o gris muy claro**, con sus sombras y arrugas naturales: de ahí salen el color de cada variante y las sombras del diseño.
+- Vista recta y centrada; frente y espalda con el mismo encuadre.
+- Entre 1000 y 1500 px por lado (las más grandes se reducen a 1000 px).
+- Si cambias el encuadre, ajusta la zona de impresión en `ZONAS`, dentro de `VistaPreviaDiseno.jsx` (son fracciones de la foto, de 0 a 1).
+
+Si falta la foto de frente se usa la del catálogo tal cual (sin cambiar el color); si tampoco hay, el diseño se muestra sobre una muestra de tela del color elegido.
+
+Mientras falte la foto de espalda se muestra una **«Vista aproximada»**:
+- Playeras y sudadera: la foto del frente en espejo (por detrás se ven casi iguales).
+- Productos nuevos: «Vista de espalda próximamente».
+- Gorras y hoodies: no tienen vista de espalda porque solo llevan diseño al frente (no se usa `<prenda>-espalda.png`). La lista de productos que solo llevan frente está en `backend/reglasProductos.js`; para agregar otro basta con añadirlo ahí y reiniciar el backend.
+
+En cuanto agregues `<prenda>-espalda.png`, se usa esa foto y desaparece la etiqueta.
+
 ### Problemas comunes
 | Mensaje | Causa | Solución |
 |---|---|---|
@@ -147,6 +177,7 @@ Abre `http://localhost:5173` en el navegador.
 - Carrito, entrega (envío o recoger), pedidos con folio y descuento de stock.
 - Pagos y cambio de estado de pedidos con las reglas de negocio de arriba.
 - Personalización por WhatsApp, panel administrativo y modo oscuro.
+- Vista previa 2D del diseño sobre la prenda antes de confirmar el pedido (solo visual).
 
 **En proceso**
 - Personalizados y opciones por tipo de producto.

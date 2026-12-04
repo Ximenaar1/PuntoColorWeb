@@ -146,6 +146,25 @@
   color: #ffffff;
 }
 
+/* Aviso de qué se puede pedir como invitado */
+
+.invitado-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #82708c;
+  border-left: 4px solid #cf0059;
+  border-radius: 10px;
+  background: rgba(207, 0, 89, 0.1);
+}
+
+.invitado-aviso p {
+  flex: 1 1 260px;
+}
+
 /* ============================================
    8. CÓDIGO DE SEGUIMIENTO
    ============================================ */

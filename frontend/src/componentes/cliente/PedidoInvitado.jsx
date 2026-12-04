@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react'
 import Encabezado from '../comunes/Encabezado.jsx'
+import VistaPreviaDiseno from './VistaPreviaDiseno.jsx'
 import {
   obtenerVariantes,
   crearPedidoInvitado
@@ -259,6 +260,19 @@ function PedidoInvitado({ cambiarVentana }) {
 
             <h1>Comprar como invitado</h1>
 
+            <div className="invitado-aviso">
+              <p>
+                Como invitado puedes pedir hasta 2 playeras.
+                Para sudaderas, hoodies o gorras, regístrate.
+              </p>
+              <button
+                type="button"
+                onClick={() => cambiarVentana('registro')}
+              >
+                Registrarme
+              </button>
+            </div>
+
             <p>
               Máximo dos playeras personalizadas.
               Únicamente entrega en el local.
@@ -378,6 +392,12 @@ function PedidoInvitado({ cambiarVentana }) {
                   Máximo 50 MB por imagen.
                   Formatos PNG, JPG y WEBP.
                 </small>
+
+                <VistaPreviaDiseno
+                  variante={variantes.find(v => Number(v.id_variante) === Number(playera.id_variante))}
+                  frente={playera.frente}
+                  espalda={playera.espalda}
+                />
 
                 {playeras.length === 2 && (
                   <button
