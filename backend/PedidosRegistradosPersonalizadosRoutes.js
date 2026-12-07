@@ -151,7 +151,7 @@ router.post('/registrados/personalizados/:pedido/:detalle/disenos', limitar, aut
         JOIN pedido p ON p.id_pedido=d.id_pedido
         JOIN producto_variante v ON v.id_variante=d.id_variante
         JOIN producto pr ON pr.id_producto=v.id_producto
-        WHERE d.id_detalle=? AND p.id_pedido=? AND p.id_usuario=? FOR UPDATE OF d, p
+        WHERE d.id_detalle=? AND p.id_pedido=? AND p.id_usuario=? FOR UPDATE
       `, [idDetalle, idPedido, req.idUsuario])
       if (!existe.length) throw fallo('No puedes modificar este pedido.', 403)
       // Regla de negocio: algunos productos (gorras, hoodies) solo llevan diseño al frente.
