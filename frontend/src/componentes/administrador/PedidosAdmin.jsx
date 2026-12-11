@@ -684,25 +684,33 @@ async function actualizarEstado(
   )}
 
 
-  {pedido.estado ===
-    'En producción' && (
 
-    <button
-      type="button"
-      disabled={
-        cambiandoEstado
-      }
-      onClick={() =>
-        actualizarEstado(
-          pedido,
-          'Entregado'
-        )
-      }
-    >
-      ENTREGAR
-    </button>
+{/* EN PRODUCCIÓN → LISTO PARA ENTREGAR */}
+{pedido.estado === 'En producción' && (
+  <button
+    type="button"
+    disabled={cambiandoEstado}
+    onClick={() =>
+      actualizarEstado(pedido, 'Listo para entregar')
+    }
+  >
+    MARCAR COMO LISTO
+  </button>
+)}
 
-  )}
+{/* LISTO PARA ENTREGAR → ENTREGADO */}
+{pedido.estado === 'Listo para entregar' && (
+  <button
+    type="button"
+    disabled={cambiandoEstado}
+    onClick={() =>
+      actualizarEstado(pedido, 'Entregado')
+    }
+  >
+    ENTREGAR
+  </button>
+)}
+
 
 </div>
 
